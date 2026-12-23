@@ -34,6 +34,14 @@ export default function App() {
   const [toast, setToast] = useState<string | null>(null);
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [showInstallModal, setShowInstallModal] = useState(false);
+  const [isStandalone, setIsStandalone] = useState(false);
+
+  useEffect(() => {
+    const standalone =
+      window.matchMedia('(display-mode: standalone)').matches ||
+      (window.navigator as unknown as { standalone?: boolean }).standalone === true;
+    setIsStandalone(standalone);
+  }, []);
 
   useEffect(() => {
     fetchLiveBloggerPosts().then((live) => {
@@ -90,13 +98,16 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-obsidian text-parchment flex flex-col">
-      {/* Sticky Top Header */}
-      <header className="sticky top-0 z-40 border-b border-gold-500/25 bg-obsidian/92 backdrop-blur-md">
+      {/* Sticky Top Header with iOS/iPadOS safe-area support */}
+      <header
+        className="sticky top-0 z-40 border-b border-gold-500/25 bg-obsidian/95 backdrop-blur-md"
+        style={{ paddingTop: 'env(safe-area-inset-top)' }}
+      >
         <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
           <button
             type="button"
             onClick={() => handleNavigate('home')}
-            className="flex items-center gap-2.5 text-left min-w-0"
+            className="flex items-center gap-2.5 text-left min-w-0 shrink-0"
           >
             <img
               src={crestImg}
@@ -113,8 +124,8 @@ export default function App() {
             </div>
           </button>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-1" aria-label="Κύρια πλοήγηση">
+          {/* Desktop Navigation (lg+ so portrait tablets never squeeze the brand title) */}
+          <nav className="hidden lg:flex items-center gap-1" aria-label="Κύρια πλοήγηση">
             {navItems.map((item) => (
               <button
                 key={item.key}
@@ -132,7 +143,7 @@ export default function App() {
             ))}
           </nav>
 
-          {/* Right Controls: Language + Install PWA */}
+          {/* Right Controls: Language + Install PWA (hidden once installed) */}
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
@@ -143,22 +154,24 @@ export default function App() {
               <Globe className="w-3.5 h-3.5 text-gold-400" />
               {lang === 'el' ? 'EN' : 'ΕΛ'}
             </button>
-            <button
-              type="button"
-              onClick={handleInstallClick}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-obsidian font-extrabold text-xs px-3 py-1.5 transition-colors"
-            >
-              <Download className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">
-                {lang === 'el' ? 'Εγκατάσταση' : 'Install'}
-              </span>
-            </button>
+            {!isStandalone && (
+              <button
+                type="button"
+                onClick={handleInstallClick}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-obsidian font-extrabold text-xs px-3 py-1.5 transition-colors"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">
+                  {lang === 'el' ? 'Εγκατάσταση' : 'Install'}
+                </span>
+              </button>
+            )}
           </div>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 pt-5 pb-24 md:pb-10">
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 pt-5 pb-24 lg:pb-10">
         {tab === 'home' && (
           <HomeView
             lang={lang}
@@ -181,14 +194,15 @@ export default function App() {
       </main>
 
       {/* Desktop Footer */}
-      <footer className="hidden md:block border-t border-white/10 py-6 text-center text-xs text-parchment/55">
+      <footer className="hidden lg:block border-t border-white/10 py-6 text-center text-xs text-parchment/55">
         © Ένωση Δαφναίων Δωρίδας 1935 · Ψηφιακός Δάφνος · Βαρδούσια Δωρίδας
       </footer>
 
-      {/* Mobile Bottom App Tab Bar */}
+      {/* Mobile & Tablet Portrait Bottom App Tab Bar */}
       <nav
         aria-label="Πλοήγηση εφαρμογής"
-        className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-gold-500/25 bg-obsidian/95 backdrop-blur-lg pb-[env(safe-area-inset-bottom)]"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t border-gold-500/25 bg-obsidian/95 backdrop-blur-lg"
+        style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       >
         <div className="grid grid-cols-5 h-16">
           {navItems.map((item) => {

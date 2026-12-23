@@ -10,6 +10,7 @@ import {
   Search,
   Share2,
   Sparkles,
+  Users,
   Wind,
   X,
   BookOpen,
@@ -163,8 +164,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
             </div>
           </div>
 
-          {/* Quick-Access Tiles */}
-          <div className="mt-7 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+          {/* Quick-Access Tiles (6 symmetrical cards: 2x3 mobile, 3x2 tablet/desktop) */}
+          <div className="mt-7 grid grid-cols-2 sm:grid-cols-3 gap-3">
             <button
               type="button"
               onClick={() => onNavigate('map')}
@@ -225,14 +226,14 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 {lang === 'el' ? 'Φωτοθήκη' : 'Photos'}
               </div>
               <div className="text-xs text-parchment/65 mt-0.5">
-                {lang === 'el' ? 'Άλμπουμ χωριού' : 'Village gallery'}
+                {lang === 'el' ? '74 φωτογραφίες' : '74 village photos'}
               </div>
             </button>
 
             <button
               type="button"
               onClick={() => onNavigate('archive', 'videos')}
-              className="group text-left rounded-2xl border border-gold-500/25 bg-white/[0.05] hover:bg-gold-500/15 hover:border-gold-400/60 p-4 transition-all col-span-2 sm:col-span-1"
+              className="group text-left rounded-2xl border border-gold-500/25 bg-white/[0.05] hover:bg-gold-500/15 hover:border-gold-400/60 p-4 transition-all"
             >
               <div className="w-10 h-10 rounded-xl bg-gold-500/15 text-gold-400 flex items-center justify-center mb-2.5 group-hover:scale-105 transition-transform">
                 <Film className="w-5 h-5" />
@@ -242,6 +243,22 @@ export const HomeView: React.FC<HomeViewProps> = ({
               </div>
               <div className="text-xs text-parchment/65 mt-0.5">
                 {VIDEOS.length} {lang === 'el' ? 'αφιερώματα' : 'films (1988–2025)'}
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onNavigate('association')}
+              className="group text-left rounded-2xl border border-gold-500/25 bg-white/[0.05] hover:bg-gold-500/15 hover:border-gold-400/60 p-4 transition-all"
+            >
+              <div className="w-10 h-10 rounded-xl bg-gold-500/15 text-gold-400 flex items-center justify-center mb-2.5 group-hover:scale-105 transition-transform">
+                <Users className="w-5 h-5" />
+              </div>
+              <div className="font-bold text-sm text-white">
+                {lang === 'el' ? 'Ο Σύλλογος' : 'Association'}
+              </div>
+              <div className="text-xs text-parchment/65 mt-0.5">
+                {lang === 'el' ? 'Δ.Σ. & Επικοινωνία' : 'Board & Contact'}
               </div>
             </button>
           </div>
@@ -293,13 +310,13 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setSelectedPost(post)}
-                    className="block w-full h-44 overflow-hidden bg-obsidian"
+                    className="block w-full h-52 overflow-hidden bg-obsidian p-2"
                   >
                     <img
                       src={post.image}
                       alt={post.title}
                       loading="lazy"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      className="w-full h-full object-contain rounded-xl group-hover:scale-[1.03] transition-transform duration-500"
                     />
                   </button>
                 )}
