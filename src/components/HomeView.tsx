@@ -18,7 +18,6 @@ import {
 import crestImg from '../assets/crest.png';
 import {
   ANNUAL_EVENTS,
-  BLOG_URL,
   BlogPost,
   HERO_COVER_IMAGE,
   MAP_POIS,
@@ -53,17 +52,18 @@ export const HomeView: React.FC<HomeViewProps> = ({
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedPost, setSelectedPost] = useState<BlogPost | null>(null);
+  const [showAllPosts, setShowAllPosts] = useState(false);
 
   const filteredPosts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    if (!q) return posts.slice(0, 10);
+    if (!q) return showAllPosts ? posts : posts.slice(0, 8);
     return posts.filter(
       (p) =>
         p.title.toLowerCase().includes(q) ||
         p.summary.toLowerCase().includes(q) ||
         p.date.includes(q)
     );
-  }, [posts, searchQuery]);
+  }, [posts, searchQuery, showAllPosts]);
 
   const handleSharePost = async (post: BlogPost) => {
     const result = await shareContent(post.title, post.summary, post.url);
@@ -303,35 +303,26 @@ export const HomeView: React.FC<HomeViewProps> = ({
           {filteredPosts.map((post) => (
             <article
               key={post.id}
-              className="group flex flex-col justify-between rounded-2xl border border-white/10 bg-charcoal hover:border-gold-500/45 overflow-hidden transition-all shadow-lg"
+              onClick={() => setSelectedPost(post)}
+              className="cursor-pointer group flex flex-col justify-between rounded-2xl border border-white/10 bg-charcoal hover:border-gold-500/45 overflow-hidden transition-all shadow-lg"
             >
               <div>
                 {post.image && (
-                  <button
-                    type="button"
-                    onClick={() => setSelectedPost(post)}
-                    className="block w-full h-52 overflow-hidden bg-obsidian p-2"
-                  >
+                  <div className="block w-full h-52 overflow-hidden bg-obsidian p-2">
                     <img
                       src={post.image}
                       alt={post.title}
                       loading="lazy"
                       className="w-full h-full object-contain rounded-xl group-hover:scale-[1.03] transition-transform duration-500"
                     />
-                  </button>
+                  </div>
                 )}
                 <div className="p-5">
                   <div className="text-xs font-semibold text-gold-400 mb-1.5">
                     {formatGreekDate(post.date, lang)}
                   </div>
                   <h3 className="font-bold text-lg text-white leading-snug group-hover:text-gold-300 transition-colors">
-                    <button
-                      type="button"
-                      onClick={() => setSelectedPost(post)}
-                      className="text-left"
-                    >
-                      {post.title}
-                    </button>
+                    {post.title}
                   </h3>
                   <p className="mt-2 text-sm text-parchment/75 line-clamp-3 leading-relaxed">
                     {post.summary}
@@ -340,48 +331,42 @@ export const HomeView: React.FC<HomeViewProps> = ({
               </div>
 
               <div className="px-5 pb-4 pt-2 flex items-center justify-between gap-2 border-t border-white/5">
+                <span className="text-xs font-bold text-gold-300 group-hover:text-gold-200 transition-colors">
+                  {lang === 'el' ? 'Ανάγνωση στην εφαρμογή →' : 'Read in app →'}
+                </span>
                 <button
                   type="button"
-                  onClick={() => setSelectedPost(post)}
-                  className="text-xs font-bold text-gold-300 hover:text-gold-200 transition-colors"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleSharePost(post);
+                  }}
+                  aria-label="Κοινοποίηση"
+                  className="p-2 rounded-lg bg-white/5 hover:bg-gold-500/20 text-parchment/75 hover:text-gold-300 transition-colors"
                 >
-                  {lang === 'el' ? 'Προβολή ανακοίνωσης →' : 'Read announcement →'}
+                  <Share2 className="w-4 h-4" />
                 </button>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => handleSharePost(post)}
-                    aria-label="Κοινοποίηση"
-                    className="p-2 rounded-lg bg-white/5 hover:bg-gold-500/20 text-parchment/75 hover:text-gold-300 transition-colors"
-                  >
-                    <Share2 className="w-4 h-4" />
-                  </button>
-                  <a
-                    href={post.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Άνοιγμα στο blog"
-                    className="p-2 rounded-lg bg-white/5 hover:bg-gold-500/20 text-parchment/75 hover:text-gold-300 transition-colors"
-                  >
-                    <ExternalLink className="w-4 h-4" />
-                  </a>
-                </div>
               </div>
             </article>
           ))}
         </div>
 
-        <div className="text-center pt-1">
-          <a
-            href={BLOG_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-xl border border-gold-500/35 bg-charcoal hover:bg-gold-500/15 px-5 py-2.5 text-sm font-semibold text-gold-300 transition-colors"
-          >
-            {lang === 'el' ? 'Όλες οι ανακοινώσεις στο ιστολόγιο' : 'View all posts on the blog'}
-            <ExternalLink className="w-4 h-4" />
-          </a>
-        </div>
+        {!searchQuery.trim() && posts.length > 8 && (
+          <div className="text-center pt-1">
+            <button
+              type="button"
+              onClick={() => setShowAllPosts((v) => !v)}
+              className="inline-flex items-center gap-2 rounded-xl border border-gold-500/35 bg-charcoal hover:bg-gold-500/15 px-5 py-2.5 text-sm font-semibold text-gold-300 transition-colors"
+            >
+              {showAllPosts
+                ? lang === 'el'
+                  ? 'Εμφάνιση λιγότερων'
+                  : 'Show fewer'
+                : lang === 'el'
+                ? `Προβολή όλων των ανακοινώσεων (${posts.length})`
+                : `Show all announcements (${posts.length})`}
+            </button>
+          </div>
+        )}
       </section>
 
       {/* Annual Customs & Gatherings Calendar */}
@@ -444,62 +429,112 @@ export const HomeView: React.FC<HomeViewProps> = ({
         </div>
       </section>
 
-      {/* Announcement Reader Modal */}
+      {/* Full In-App Announcement Reader Modal */}
       {selectedPost && (
         <div
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5"
           onClick={() => setSelectedPost(null)}
         >
           <div
-            className="w-full max-w-2xl max-h-[88vh] overflow-y-auto rounded-3xl border border-gold-500/35 bg-charcoal shadow-2xl"
+            className="w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-3xl border border-gold-500/40 bg-charcoal shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="sticky top-0 z-10 flex items-center justify-between gap-3 px-5 py-4 bg-charcoal/95 backdrop-blur border-b border-white/10">
+            <div className="sticky top-0 z-10 flex items-center justify-between gap-3 px-5 py-3.5 bg-charcoal/95 backdrop-blur border-b border-white/10">
               <div className="text-xs font-bold text-gold-400">
                 {formatGreekDate(selectedPost.date, lang)}
               </div>
-              <button
-                type="button"
-                onClick={() => setSelectedPost(null)}
-                aria-label="Κλείσιμο"
-                className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white"
-              >
-                <X className="w-4 h-4" />
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleSharePost(selectedPost)}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 hover:bg-gold-500/20 px-3 py-1.5 text-xs font-bold text-gold-300 transition-colors"
+                >
+                  <Share2 className="w-3.5 h-3.5" />
+                  {lang === 'el' ? 'Κοινοποίηση' : 'Share'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedPost(null)}
+                  aria-label="Κλείσιμο"
+                  className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
             </div>
 
-            <div className="p-6 space-y-4">
+            <div className="p-5 sm:p-7 space-y-5">
               <h3 className="font-heritage text-2xl sm:text-3xl font-bold text-white leading-tight">
                 {selectedPost.title}
               </h3>
-              {selectedPost.image && (
-                <img
-                  src={selectedPost.image}
-                  alt={selectedPost.title}
-                  className="w-full max-h-96 object-contain rounded-2xl bg-obsidian"
+
+              {/* Render full sanitized article HTML inside the app */}
+              {selectedPost.contentHtml ? (
+                <div
+                  className="dafnos-article-body"
+                  dangerouslySetInnerHTML={{ __html: selectedPost.contentHtml }}
                 />
+              ) : (
+                <>
+                  {selectedPost.image && (
+                    <img
+                      src={selectedPost.image}
+                      alt={selectedPost.title}
+                      className="w-full max-h-[480px] object-contain rounded-2xl bg-obsidian"
+                    />
+                  )}
+                  <p className="text-sm sm:text-base text-parchment/85 leading-relaxed whitespace-pre-line">
+                    {selectedPost.summary}
+                  </p>
+                </>
               )}
-              <p className="text-sm sm:text-base text-parchment/85 leading-relaxed whitespace-pre-line">
-                {selectedPost.summary}
-              </p>
-              <div className="pt-3 flex flex-wrap gap-3">
+
+              {/* Embedded In-App PDF Reader if post links/embeds a Google Drive PDF (e.g. Φύλλο 94/95) */}
+              {selectedPost.drivePdfIds && selectedPost.drivePdfIds.length > 0 && (
+                <div className="space-y-4 pt-2">
+                  {selectedPost.drivePdfIds.map((fileId) => (
+                    <div
+                      key={fileId}
+                      className="rounded-2xl border border-gold-500/35 bg-obsidian overflow-hidden"
+                    >
+                      <iframe
+                        src={`https://drive.google.com/file/d/${fileId}/preview`}
+                        title="Προβολή PDF"
+                        className="w-full h-[520px] border-0"
+                        allow="autoplay"
+                      />
+                      <div className="p-3 border-t border-white/10 flex justify-end">
+                        <a
+                          href={`https://drive.google.com/uc?export=download&id=${fileId}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-obsidian font-bold text-xs px-4 py-2 transition-colors"
+                        >
+                          {lang === 'el' ? 'Λήψη αρχείου PDF' : 'Download PDF'}
+                        </a>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <div className="pt-4 border-t border-white/10 flex items-center justify-between gap-3">
+                <button
+                  type="button"
+                  onClick={() => setSelectedPost(null)}
+                  className="rounded-xl bg-gold-500 hover:bg-gold-400 text-obsidian font-bold text-xs sm:text-sm px-5 py-2.5 transition-colors"
+                >
+                  {lang === 'el' ? '← Επιστροφή στις ανακοινώσεις' : '← Back to news'}
+                </button>
                 <a
                   href={selectedPost.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-obsidian font-bold text-sm px-4 py-2.5 transition-colors"
+                  className="inline-flex items-center gap-1 text-xs text-parchment/55 hover:text-gold-300 transition-colors"
                 >
-                  {lang === 'el' ? 'Πλήρες άρθρο στο Blog' : 'Open Full Post'}
-                  <ExternalLink className="w-4 h-4" />
+                  {lang === 'el' ? 'Πηγή' : 'Source'}
+                  <ExternalLink className="w-3.5 h-3.5" />
                 </a>
-                <button
-                  type="button"
-                  onClick={() => handleSharePost(selectedPost)}
-                  className="inline-flex items-center gap-2 rounded-xl border border-gold-500/40 bg-white/5 hover:bg-gold-500/15 text-gold-300 font-bold text-sm px-4 py-2.5 transition-colors"
-                >
-                  <Share2 className="w-4 h-4" />
-                  {lang === 'el' ? 'Κοινοποίηση' : 'Share'}
-                </button>
               </div>
             </div>
           </div>

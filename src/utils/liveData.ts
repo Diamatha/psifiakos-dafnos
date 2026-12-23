@@ -73,6 +73,99 @@ function stripHtml(html: string): string {
   return clean.slice(0, 240) + (clean.length > 240 ? '…' : '');
 }
 
+function extractDriveIds(rawHtml: string): string[] {
+  const ids = new Set<string>();
+  const re = /drive\.google\.com\/(?:file\/d\/|uc\?[^"']*id=)([A-Za-z0-9_-]{15,})/gi;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(rawHtml)) !== null) {
+    ids.add(m[1]);
+  }
+  return Array.from(ids);
+}
+
+function upgradeBloggerImgUrl(src: string): string {
+  return src
+    .replace(/^http:\/\//i, 'https://')
+    .replace(/\/(s\d+(-c)?|w\d+-h\d+)\//, '/s1200/');
+}
+
+const ALLOWED_TAGS = new Set([
+  'P', 'BR', 'STRONG', 'B', 'EM', 'I', 'U', 'UL', 'OL', 'LI',
+  'H2', 'H3', 'H4', 'BLOCKQUOTE', 'A', 'IMG', 'DIV', 'SPAN', 'HR',
+]);
+
+function sanitizeBloggerHtml(rawHtml: string): string {
+  if (!rawHtml || typeof DOMParser === 'undefined') return '';
+  try {
+    const doc = new DOMParser().parseFromString(rawHtml, 'text/html');
+
+    // Remove scripts, styles, iframes, buttons, and Blogger GDPR consent placeholders
+    doc.querySelectorAll('script, style, noscript, iframe, button, .dafnos-external-placeholder').forEach((el) => el.remove());
+
+    const walk = (node: Node): Node | null => {
+      if (node.nodeType === Node.TEXT_NODE) {
+        const text = node.textContent || '';
+        if (text.includes('Το PDF προβάλλεται μέσω Google Drive') || text.includes('Ενεργοποιήστε το εξω')) {
+          return null;
+        }
+        return doc.createTextNode(text);
+      }
+      if (node.nodeType !== Node.ELEMENT_NODE) return null;
+
+      const el = node as Element;
+      const tag = el.tagName.toUpperCase();
+
+      if (!ALLOWED_TAGS.has(tag)) {
+        const frag = doc.createDocumentFragment();
+        Array.from(el.childNodes).forEach((child) => {
+          const cleanChild = walk(child);
+          if (cleanChild) frag.appendChild(cleanChild);
+        });
+        return frag;
+      }
+
+      const cleanEl = doc.createElement(tag.toLowerCase());
+
+      if (tag === 'A') {
+        const href = (el.getAttribute('href') || '').trim();
+        if (/^(https?:|mailto:|tel:)/i.test(href)) {
+          cleanEl.setAttribute('href', href.replace(/^http:\/\//i, 'https://'));
+          cleanEl.setAttribute('target', '_blank');
+          cleanEl.setAttribute('rel', 'noopener noreferrer');
+        }
+      } else if (tag === 'IMG') {
+        const src = (el.getAttribute('src') || '').trim();
+        if (!src || !/^https?:\/\//i.test(src)) return null;
+        cleanEl.setAttribute('src', upgradeBloggerImgUrl(src));
+        cleanEl.setAttribute('alt', el.getAttribute('alt') || 'Ένωση Δαφναίων Δωρίδας 1935');
+        cleanEl.setAttribute('loading', 'lazy');
+        return cleanEl;
+      }
+
+      Array.from(el.childNodes).forEach((child) => {
+        const cleanChild = walk(child);
+        if (cleanChild) cleanEl.appendChild(cleanChild);
+      });
+
+      // Avoid empty wrapper blocks with no text and no media
+      if ((tag === 'P' || tag === 'DIV' || tag === 'SPAN') && !cleanEl.textContent?.trim() && !cleanEl.querySelector('img, br')) {
+        return null;
+      }
+
+      return cleanEl;
+    };
+
+    const container = doc.createElement('div');
+    Array.from(doc.body.childNodes).forEach((child) => {
+      const clean = walk(child);
+      if (clean) container.appendChild(clean);
+    });
+    return container.innerHTML;
+  } catch {
+    return '';
+  }
+}
+
 /**
  * Live JSONP sync directly from enosidafnou.blogspot.com (works cross-origin with zero server!)
  */
@@ -105,18 +198,21 @@ export function fetchLiveBloggerPosts(): Promise<BlogPost[]> {
           const links = (e.link as Array<{ rel: string; href: string }>) || [];
           const altLink = links.find((l) => l.rel === 'alternate')?.href || BLOG_URL;
           const bodyHtml = ((e.content as { $t?: string })?.$t || (e.summary as { $t?: string })?.$t || '');
-          const thumb = ((e['media$thumbnail'] as { url?: string })?.url || '').replace(/\/s\d+(-c)?\//, '/s900/');
+          const thumb = ((e['media$thumbnail'] as { url?: string })?.url || '').replace(/\/s\d+(-c)?\//, '/s1200/');
           const imgMatch = bodyHtml.match(/<img[^>]+src=["']([^"']+)["']/i);
-          const image = thumb || (imgMatch ? imgMatch[1] : '');
+          const image = thumb ? upgradeBloggerImgUrl(thumb) : imgMatch ? upgradeBloggerImgUrl(imgMatch[1]) : '';
           const summary = stripHtml(bodyHtml);
+          const cleanHtml = sanitizeBloggerHtml(bodyHtml);
+          const drivePdfIds = extractDriveIds(bodyHtml);
           return {
             id: ((e.id as { $t?: string })?.$t || `live-${idx}`),
             title: rawTitle || 'Ανακοίνωση Ένωσης Δαφναίων Δωρίδας 1935',
             date: published,
             url: altLink.replace(/^http:\/\//, 'https://'),
             image,
-            summary: summary || 'Ανοίξτε την ανάρτηση για το πλήρες υλικό.',
-            contentHtml: bodyHtml,
+            summary: summary || 'Ανοίξτε την ανακοίνωση για προβολή.',
+            contentHtml: cleanHtml,
+            drivePdfIds,
           };
         });
         resolve(parsed);

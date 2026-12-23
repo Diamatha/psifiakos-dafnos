@@ -79,3 +79,48 @@
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(200, 164, 92, 0.6);
 }
+
+/* Full in-app Blogger article reader typography */
+.dafnos-article-body {
+  color: rgba(245, 242, 235, 0.9);
+  font-size: 0.98rem;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+.dafnos-article-body p,
+.dafnos-article-body div {
+  margin-bottom: 0.85rem;
+}
+.dafnos-article-body strong,
+.dafnos-article-body b {
+  color: #ffffff;
+  font-weight: 700;
+}
+.dafnos-article-body h2,
+.dafnos-article-body h3,
+.dafnos-article-body h4 {
+  color: #E6CA89;
+  font-weight: 700;
+  margin: 1.25rem 0 0.5rem;
+}
+.dafnos-article-body a {
+  color: #E6CA89;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.dafnos-article-body ul,
+.dafnos-article-body ol {
+  margin: 0.75rem 0 1rem 1.25rem;
+  list-style: disc;
+}
+.dafnos-article-body img {
+  display: block;
+  max-width: 100%;
+  max-height: 520px;
+  height: auto;
+  margin: 1rem auto;
+  border-radius: 1rem;
+  background: #121210;
+  object-fit: contain;
+}
+

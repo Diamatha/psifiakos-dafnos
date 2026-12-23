@@ -46,6 +46,7 @@ export interface BlogPost {
   image: string;
   summary: string;
   contentHtml?: string;
+  drivePdfIds?: string[];
 }
 
 export interface AnnualEvent {
