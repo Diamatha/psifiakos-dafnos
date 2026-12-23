@@ -3,7 +3,6 @@ import {
   BookOpen,
   Compass,
   Download,
-  Globe,
   Home,
   Newspaper,
   Share,
@@ -27,7 +26,6 @@ interface BeforeInstallPromptEvent extends Event {
 export default function App() {
   const [tab, setTab] = useState<TabKey>('home');
   const [archiveSubTab, setArchiveSubTab] = useState<'history' | 'photos' | 'videos'>('history');
-  const [lang, setLang] = useState<'el' | 'en'>('el');
   const [posts, setPosts] = useState<BlogPost[]>(FALLBACK_POSTS);
   const [isLiveSynced, setIsLiveSynced] = useState(false);
   const [weather, setWeather] = useState<LiveWeather | null>(null);
@@ -80,7 +78,7 @@ export default function App() {
       await deferredPrompt.prompt();
       const choice = await deferredPrompt.userChoice;
       if (choice.outcome === 'accepted') {
-        showToast(lang === 'el' ? 'Η εφαρμογή εγκαταστάθηκε!' : 'App installed!');
+        showToast('Η εφαρμογή εγκαταστάθηκε!');
       }
       setDeferredPrompt(null);
     } else {
@@ -88,12 +86,12 @@ export default function App() {
     }
   };
 
-  const navItems: { key: TabKey; labelEl: string; labelEn: string; icon: React.ReactNode }[] = [
-    { key: 'home', labelEl: 'Αρχική', labelEn: 'Home', icon: <Home className="w-5 h-5" /> },
-    { key: 'map', labelEl: 'Χάρτης', labelEn: 'Map', icon: <Compass className="w-5 h-5" /> },
-    { key: 'newspaper', labelEl: 'Εφημερίδα', labelEn: 'Press', icon: <Newspaper className="w-5 h-5" /> },
-    { key: 'archive', labelEl: 'Αρχείο', labelEn: 'Archive', icon: <BookOpen className="w-5 h-5" /> },
-    { key: 'association', labelEl: 'Σύλλογος', labelEn: 'Club', icon: <Users className="w-5 h-5" /> },
+  const navItems: { key: TabKey; label: string; icon: React.ReactNode }[] = [
+    { key: 'home', label: 'Αρχική', icon: <Home className="w-5 h-5" /> },
+    { key: 'map', label: 'Χάρτης', icon: <Compass className="w-5 h-5" /> },
+    { key: 'newspaper', label: 'Εφημερίδα', icon: <Newspaper className="w-5 h-5" /> },
+    { key: 'archive', label: 'Αρχείο', icon: <BookOpen className="w-5 h-5" /> },
+    { key: 'association', label: 'Σύλλογος', icon: <Users className="w-5 h-5" /> },
   ];
 
   return (
@@ -116,10 +114,10 @@ export default function App() {
             />
             <div className="min-w-0">
               <div className="font-heritage text-lg sm:text-xl font-bold text-white leading-none truncate">
-                {lang === 'el' ? 'Ψηφιακός Δάφνος' : 'Digital Dafnos'}
+                Ψηφιακός Δάφνος
               </div>
               <div className="text-[10px] sm:text-[11px] font-semibold text-gold-400 tracking-wide truncate mt-0.5">
-                {lang === 'el' ? 'Ένωση Δαφναίων Δωρίδας 1935' : 'Dafnaioi of Dorida 1935'}
+                Ένωση Δαφναίων Δωρίδας 1935
               </div>
             </div>
           </button>
@@ -138,35 +136,24 @@ export default function App() {
                 }`}
               >
                 <span className="[&>svg]:w-4 [&>svg]:h-4">{item.icon}</span>
-                {lang === 'el' ? item.labelEl : item.labelEn}
+                {item.label}
               </button>
             ))}
           </nav>
 
-          {/* Right Controls: Language + Install PWA (hidden once installed) */}
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => setLang((l) => (l === 'el' ? 'en' : 'el'))}
-              className="inline-flex items-center gap-1 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 px-2.5 py-1.5 text-xs font-bold text-parchment"
-              title="Αλλαγή γλώσσας / Switch language"
-            >
-              <Globe className="w-3.5 h-3.5 text-gold-400" />
-              {lang === 'el' ? 'EN' : 'ΕΛ'}
-            </button>
-            {!isStandalone && (
+          {/* Right Controls: Install PWA (hidden once installed) */}
+          {!isStandalone && (
+            <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
                 onClick={handleInstallClick}
                 className="inline-flex items-center gap-1.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-obsidian font-extrabold text-xs px-3 py-1.5 transition-colors"
               >
                 <Download className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">
-                  {lang === 'el' ? 'Εγκατάσταση' : 'Install'}
-                </span>
+                <span className="hidden sm:inline">Εγκατάσταση</span>
               </button>
-            )}
-          </div>
+            </div>
+          )}
         </div>
       </header>
 
@@ -174,7 +161,7 @@ export default function App() {
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 pt-5 pb-24 lg:pb-10">
         {tab === 'home' && (
           <HomeView
-            lang={lang}
+            lang="el"
             posts={posts}
             isLiveSynced={isLiveSynced}
             weather={weather}
@@ -182,12 +169,12 @@ export default function App() {
             onToast={showToast}
           />
         )}
-        {tab === 'map' && <MapExplore lang={lang} onToast={showToast} />}
-        {tab === 'newspaper' && <NewspaperArchive lang={lang} />}
-        {tab === 'archive' && <HeritageArchive lang={lang} initialSubTab={archiveSubTab} />}
+        {tab === 'map' && <MapExplore lang="el" onToast={showToast} />}
+        {tab === 'newspaper' && <NewspaperArchive lang="el" />}
+        {tab === 'archive' && <HeritageArchive lang="el" initialSubTab={archiveSubTab} />}
         {tab === 'association' && (
           <AssociationHub
-            lang={lang}
+            lang="el"
             onOpenInstallGuide={() => setShowInstallModal(true)}
           />
         )}
@@ -220,7 +207,7 @@ export default function App() {
                   {item.icon}
                 </span>
                 <span className="text-[10px] font-bold">
-                  {lang === 'el' ? item.labelEl : item.labelEn}
+                  {item.label}
                 </span>
               </button>
             );
@@ -242,9 +229,7 @@ export default function App() {
               <div className="flex items-center gap-3">
                 <img src={crestImg} alt="Δάφνος 1935" className="w-11 h-11 rounded-full" />
                 <div>
-                  <h3 className="font-bold text-white">
-                    {lang === 'el' ? 'Εγκατάσταση στο Κινητό' : 'Install Digital Dafnos'}
-                  </h3>
+                  <h3 className="font-bold text-white">Εγκατάσταση στο Κινητό</h3>
                   <p className="text-xs text-gold-400">Android · iPhone · iPad</p>
                 </div>
               </div>
@@ -263,9 +248,7 @@ export default function App() {
                   <Share className="w-4 h-4" /> iPhone / iPad (Safari)
                 </div>
                 <p className="leading-relaxed">
-                  {lang === 'el'
-                    ? 'Πάτα το κουμπί Κοινή χρήση (τετράγωνο με το βελάκι πάνω) και διάλεξε «Προσθήκη στην οθόνη Αφετηρίας».'
-                    : 'Tap the Share button in Safari and select "Add to Home Screen".'}
+                  Πάτα το κουμπί Κοινή χρήση (τετράγωνο με το βελάκι πάνω) και διάλεξε «Προσθήκη στην οθόνη Αφετηρίας».
                 </p>
               </div>
               <div className="rounded-2xl border border-white/10 bg-obsidian/70 p-3.5">
@@ -273,9 +256,7 @@ export default function App() {
                   <Download className="w-4 h-4" /> Android (Chrome)
                 </div>
                 <p className="leading-relaxed">
-                  {lang === 'el'
-                    ? 'Πάτα τις 3 τελείες (⋮) πάνω δεξιά και διάλεξε «Εγκατάσταση εφαρμογής» ή «Προσθήκη στην αρχική οθόνη».'
-                    : 'Tap the menu (⋮) in Chrome and select "Install app" or "Add to Home screen".'}
+                  Πάτα τις 3 τελείες (⋮) πάνω δεξιά και διάλεξε «Εγκατάσταση εφαρμογής» ή «Προσθήκη στην αρχική οθόνη».
                 </p>
               </div>
             </div>
