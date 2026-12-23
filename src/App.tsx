@@ -5,18 +5,28 @@ import {
   Download,
   Home,
   Newspaper,
+  QrCode,
   Share,
+  Share2,
   Users,
   X,
 } from 'lucide-react';
 import crestImg from './assets/crest.png';
+import qrImg from './assets/qr-psifiakos-dafnos.png';
 import { HomeView, TabKey } from './components/HomeView';
 import { MapExplore } from './components/MapExplore';
 import { NewspaperArchive } from './components/NewspaperArchive';
 import { HeritageArchive } from './components/HeritageArchive';
 import { AssociationHub } from './components/AssociationHub';
 import { BlogPost, FALLBACK_POSTS } from './data/villageData';
-import { fetchDafnosWeather, fetchLiveBloggerPosts, LiveWeather } from './utils/liveData';
+import {
+  fetchDafnosWeather,
+  fetchLiveBloggerPosts,
+  LiveWeather,
+  shareContent,
+} from './utils/liveData';
+
+const APP_PUBLIC_URL = 'https://diamatha.github.io/psifiakos-dafnos/';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -32,6 +42,7 @@ export default function App() {
   const [toast, setToast] = useState<string | null>(null);
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [showInstallModal, setShowInstallModal] = useState(false);
+  const [showQrModal, setShowQrModal] = useState(false);
   const [isStandalone, setIsStandalone] = useState(false);
 
   useEffect(() => {
@@ -84,6 +95,15 @@ export default function App() {
     } else {
       setShowInstallModal(true);
     }
+  };
+
+  const handleShareApp = async () => {
+    const res = await shareContent(
+      'Ψηφιακός Δάφνος — Ένωση Δαφναίων Δωρίδας 1935',
+      'Η επίσημη δωρεάν εφαρμογή του Δάφνου Δωρίδας (χάρτης GPS, 56 τεύχη «Ο Δάφνος», ιστορία, φωτογραφίες & νέα).',
+      APP_PUBLIC_URL
+    );
+    showToast(res === 'copied' ? 'Ο σύνδεσμος αντιγράφηκε!' : 'Έτοιμο για κοινοποίηση!');
   };
 
   const navItems: { key: TabKey; label: string; icon: React.ReactNode }[] = [
@@ -141,9 +161,19 @@ export default function App() {
             ))}
           </nav>
 
-          {/* Right Controls: Install PWA (hidden once installed) */}
-          {!isStandalone && (
-            <div className="flex items-center gap-2 shrink-0">
+          {/* Right Controls: Share QR + Install PWA (hidden once installed) */}
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setShowQrModal(true)}
+              aria-label="Κωδικός QR εφαρμογής"
+              title="Μοιράσου την εφαρμογή (QR)"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-gold-500/35 bg-white/5 hover:bg-gold-500/15 px-2.5 py-1.5 text-xs font-bold text-gold-300 transition-colors"
+            >
+              <QrCode className="w-4 h-4" />
+              <span className="hidden sm:inline">QR</span>
+            </button>
+            {!isStandalone && (
               <button
                 type="button"
                 onClick={handleInstallClick}
@@ -152,8 +182,8 @@ export default function App() {
                 <Download className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Εγκατάσταση</span>
               </button>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       </header>
 
@@ -176,6 +206,7 @@ export default function App() {
           <AssociationHub
             lang="el"
             onOpenInstallGuide={() => setShowInstallModal(true)}
+            onOpenQrModal={() => setShowQrModal(true)}
           />
         )}
       </main>
@@ -214,6 +245,77 @@ export default function App() {
           })}
         </div>
       </nav>
+
+      {/* Share App QR Modal */}
+      {showQrModal && (
+        <div
+          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setShowQrModal(false)}
+        >
+          <div
+            className="w-full max-w-sm rounded-3xl border border-gold-500/45 bg-charcoal p-6 shadow-2xl space-y-4 text-center"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between text-left">
+              <div className="flex items-center gap-2.5">
+                <img src={crestImg} alt="Δάφνος 1935" className="w-10 h-10 rounded-full" />
+                <div>
+                  <h3 className="font-bold text-white text-base leading-tight">
+                    Μοιράσου την Εφαρμογή
+                  </h3>
+                  <p className="text-[11px] text-gold-400 font-semibold">
+                    Ψηφιακός Δάφνος · Δωρεάν
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowQrModal(false)}
+                aria-label="Κλείσιμο"
+                className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="rounded-2xl bg-white p-4 shadow-inner inline-block mx-auto border-2 border-gold-500/50">
+              <img
+                src={qrImg}
+                alt="QR Code Ψηφιακός Δάφνος"
+                className="w-60 h-60 sm:w-64 sm:h-64 object-contain mx-auto"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <p className="text-sm font-bold text-white">
+                Σαρώστε με την κάμερα του κινητού σας
+              </p>
+              <p className="text-xs text-gold-400 font-semibold">
+                diamatha.github.io/psifiakos-dafnos
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={handleShareApp}
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-obsidian font-extrabold text-xs py-2.5 px-3 transition-colors"
+              >
+                <Share2 className="w-3.5 h-3.5" />
+                Κοινοποίηση
+              </button>
+              <a
+                href="./qr-psifiakos-dafnos.png"
+                download="qr-psifiakos-dafnos.png"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/5 hover:bg-white/15 text-white font-bold text-xs py-2.5 px-3 transition-colors"
+              >
+                <Download className="w-3.5 h-3.5 text-gold-400" />
+                Λήψη QR
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Install PWA Instructions Modal (iOS / iPadOS / Android) */}
       {showInstallModal && (

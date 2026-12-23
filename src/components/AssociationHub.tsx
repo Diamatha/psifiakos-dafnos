@@ -3,12 +3,14 @@ import {
   Bell,
   ExternalLink,
   Mail,
+  QrCode,
   Send,
   Shield,
   Smartphone,
   Users,
 } from 'lucide-react';
 import crestImg from '../assets/crest.png';
+import qrImg from '../assets/qr-psifiakos-dafnos.png';
 import {
   BLOG_URL,
   BOARD_MEMBERS,
@@ -19,11 +21,13 @@ import {
 interface AssociationHubProps {
   lang: 'el' | 'en';
   onOpenInstallGuide: () => void;
+  onOpenQrModal: () => void;
 }
 
 export const AssociationHub: React.FC<AssociationHubProps> = ({
   lang,
   onOpenInstallGuide,
+  onOpenQrModal,
 }) => {
   return (
     <div className="space-y-8 pb-6">
@@ -245,23 +249,48 @@ export const AssociationHub: React.FC<AssociationHubProps> = ({
             </form>
           </section>
 
-          <section className="rounded-3xl border border-gold-500/25 bg-gradient-to-br from-charcoal to-obsidian p-6 space-y-3">
-            <div className="flex items-center gap-2 text-gold-400 font-bold text-sm">
-              <Smartphone className="w-4 h-4" />
-              {lang === 'el' ? 'Εγκατάσταση σαν Εφαρμογή στο Κινητό' : 'Install on Phone Home Screen'}
+          <section className="rounded-3xl border border-gold-500/25 bg-gradient-to-br from-charcoal to-obsidian p-6 space-y-4">
+            <div className="flex items-start justify-between gap-4">
+              <div className="space-y-2 flex-1">
+                <div className="flex items-center gap-2 text-gold-400 font-bold text-sm">
+                  <Smartphone className="w-4 h-4" />
+                  Εγκατάσταση & Μοίρασμα Εφαρμογής
+                </div>
+                <p className="text-xs text-parchment/75 leading-relaxed">
+                  Αποθήκευσε τον «Ψηφιακό Δάφνο» στην αρχική οθόνη (Android & iPhone/iPad) ή δείξε
+                  το QR code σε συγχωριανούς για να την κατεβάσουν σε 5 δευτερόλεπτα.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={onOpenQrModal}
+                aria-label="Μεγέθυνση QR Code"
+                className="shrink-0 rounded-2xl bg-white p-1.5 border-2 border-gold-500/50 hover:scale-105 transition-transform shadow-lg"
+              >
+                <img
+                  src={qrImg}
+                  alt="QR Code Ψηφιακός Δάφνος"
+                  className="w-20 h-20 object-contain"
+                />
+              </button>
             </div>
-            <p className="text-xs text-parchment/75 leading-relaxed">
-              {lang === 'el'
-                ? 'Αποθήκευσε τον «Ψηφιακό Δάφνο» στην αρχική οθόνη του κινητού ή του tablet σου (Android & iPhone/iPad) με το έμβλημα του 1935 — εντελώς δωρεάν, χωρίς App Store.'
-                : 'Add Digital Dafnos to your Android, iPhone, or iPad home screen with the 1935 crest icon — completely free.'}
-            </p>
-            <button
-              type="button"
-              onClick={onOpenInstallGuide}
-              className="inline-flex items-center gap-2 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold text-xs px-4 py-2.5 transition-colors"
-            >
-              {lang === 'el' ? 'Οδηγίες εγκατάστασης' : 'How to install'}
-            </button>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={onOpenQrModal}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-obsidian font-extrabold text-xs px-4 py-2.5 transition-colors"
+              >
+                <QrCode className="w-3.5 h-3.5" />
+                Προβολή QR Code
+              </button>
+              <button
+                type="button"
+                onClick={onOpenInstallGuide}
+                className="inline-flex items-center gap-2 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold text-xs px-4 py-2.5 transition-colors"
+              >
+                Οδηγίες εγκατάστασης
+              </button>
+            </div>
 
             <div className="pt-3 border-t border-white/10 flex flex-wrap gap-4 text-xs text-parchment/65">
               <a
