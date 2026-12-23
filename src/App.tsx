@@ -46,6 +46,7 @@ export default function App() {
   const [showQrModal, setShowQrModal] = useState(false);
   const [isStandalone, setIsStandalone] = useState(false);
   const [isAndroidBrowser, setIsAndroidBrowser] = useState(false);
+  const [isIOS, setIsIOS] = useState(false);
 
   useEffect(() => {
     const ua = window.navigator.userAgent || '';
@@ -54,8 +55,12 @@ export default function App() {
       isNativeApp ||
       window.matchMedia('(display-mode: standalone)').matches ||
       (window.navigator as unknown as { standalone?: boolean }).standalone === true;
+    const iosDetected =
+      /iPad|iPhone|iPod/i.test(ua) ||
+      (window.navigator.platform === 'MacIntel' && window.navigator.maxTouchPoints > 1);
     setIsStandalone(standalone);
     setIsAndroidBrowser(/android/i.test(ua) && !isNativeApp);
+    setIsIOS(iosDetected);
   }, []);
 
   useEffect(() => {
@@ -90,14 +95,26 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleInstallClick = async () => {
+  const triggerChromeInstall = async () => {
     if (deferredPrompt) {
       await deferredPrompt.prompt();
       const choice = await deferredPrompt.userChoice;
       if (choice.outcome === 'accepted') {
         showToast('Η εφαρμογή εγκαταστάθηκε!');
+        setShowInstallModal(false);
       }
       setDeferredPrompt(null);
+    }
+  };
+
+  const handleInstallClick = async () => {
+    // On Android browser, always show Option A modal (primary .apk + Chrome fallback)
+    if (isAndroidBrowser) {
+      setShowInstallModal(true);
+      return;
+    }
+    if (deferredPrompt) {
+      await triggerChromeInstall();
     } else {
       setShowInstallModal(true);
     }
@@ -324,7 +341,7 @@ export default function App() {
         </div>
       )}
 
-      {/* Install PWA Instructions Modal (iOS / iPadOS / Android) */}
+      {/* Install PWA / App Modal (auto-filtered per device) */}
       {showInstallModal && (
         <div
           className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
@@ -338,13 +355,20 @@ export default function App() {
               <div className="flex items-center gap-3">
                 <img src={crestImg} alt="Δάφνος 1935" className="w-11 h-11 rounded-full" />
                 <div>
-                  <h3 className="font-bold text-white">Εγκατάσταση στο Κινητό</h3>
-                  <p className="text-xs text-gold-400">Android · iPhone · iPad</p>
+                  <h3 className="font-bold text-white">Εγκατάσταση Εφαρμογής</h3>
+                  <p className="text-xs text-gold-400">
+                    {isAndroidBrowser
+                      ? 'Android · Δωρεάν'
+                      : isIOS
+                      ? 'iPhone / iPad (Safari) · Δωρεάν'
+                      : 'Android · iPhone · iPad'}
+                  </p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setShowInstallModal(false)}
+                aria-label="Κλείσιμο"
                 className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white"
               >
                 <X className="w-4 h-4" />
@@ -352,37 +376,91 @@ export default function App() {
             </div>
 
             <div className="space-y-3 text-xs sm:text-sm text-parchment/85">
-              <div className="rounded-2xl border border-white/10 bg-obsidian/70 p-3.5">
-                <div className="font-bold text-gold-300 flex items-center gap-1.5 mb-1">
-                  <Share className="w-4 h-4" /> iPhone / iPad (Safari)
-                </div>
-                <p className="leading-relaxed">
-                  Πάτα το κουμπί Κοινή χρήση (τετράγωνο με το βελάκι πάνω) και διάλεξε «Προσθήκη στην οθόνη Αφετηρίας».
-                </p>
-              </div>
-              <div className="rounded-2xl border border-white/10 bg-obsidian/70 p-3.5 space-y-2.5">
-                <div className="font-bold text-gold-300 flex items-center gap-1.5">
-                  <Download className="w-4 h-4" /> Android (Chrome)
-                </div>
-                <p className="leading-relaxed">
-                  Πάτα τις 3 τελείες (⋮) πάνω δεξιά και διάλεξε «Εγκατάσταση εφαρμογής» ή «Προσθήκη στην αρχική οθόνη».
-                </p>
-                {isAndroidBrowser && (
-                  <div className="pt-2 border-t border-white/10 space-y-1.5">
+              {/* Android Browser — Option A: Primary .apk + subtle Chrome fallback */}
+              {isAndroidBrowser && (
+                <>
+                  <div className="rounded-2xl border border-gold-500/40 bg-gradient-to-br from-gold-500/15 to-obsidian/80 p-4 space-y-3">
+                    <div className="font-bold text-gold-300 flex items-center gap-1.5">
+                      <Download className="w-4 h-4" /> Εφαρμογή Android (.apk)
+                    </div>
                     <a
                       href={APK_DOWNLOAD_URL}
                       download="PsifiakosDafnos.apk"
-                      className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-obsidian font-extrabold text-xs py-2.5 px-3 transition-colors"
+                      className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-obsidian font-extrabold text-sm py-3 px-4 transition-colors shadow-lg"
                     >
                       <Download className="w-4 h-4" />
-                      Άμεση λήψη εφαρμογής Android (.apk)
+                      Λήψη Εφαρμογής Android (.apk)
                     </a>
-                    <p className="text-[11px] text-parchment/60 leading-snug">
-                      Εναλλακτικά, κατέβασε το αρχείο .apk (726 KB) και πάτησε «Εγκατάσταση».
+                    <p className="text-[11px] text-parchment/70 leading-relaxed">
+                      Μικρό αρχείο (726 KB). Μόλις κατέβει, πάτησε <strong>Εγκατάσταση</strong> (αν ζητήσει άδεια για άγνωστες εφαρμογές, πάτησε <em>Να επιτρέπεται</em>).
                     </p>
                   </div>
-                )}
-              </div>
+
+                  <div className="rounded-2xl border border-white/10 bg-obsidian/60 p-3.5 space-y-2">
+                    <div className="text-xs font-semibold text-parchment/75">
+                      Ή εγκατάσταση χωρίς αρχείο μέσω Chrome:
+                    </div>
+                    {deferredPrompt ? (
+                      <button
+                        type="button"
+                        onClick={triggerChromeInstall}
+                        className="w-full rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-parchment font-bold text-xs py-2 px-3 transition-colors"
+                      >
+                        Προσθήκη από Chrome (χωρίς .apk)
+                      </button>
+                    ) : (
+                      <p className="text-xs text-parchment/65 leading-relaxed">
+                        Πάτα τις 3 τελείες (⋮) πάνω δεξιά στον Chrome και διάλεξε «Εγκατάσταση εφαρμογής» ή «Προσθήκη στην αρχική οθόνη».
+                      </p>
+                    )}
+                  </div>
+                </>
+              )}
+
+              {/* iPhone / iPad — ONLY Safari instructions */}
+              {isIOS && !isAndroidBrowser && (
+                <div className="rounded-2xl border border-gold-500/30 bg-obsidian/70 p-4 space-y-2">
+                  <div className="font-bold text-gold-300 flex items-center gap-1.5">
+                    <Share className="w-4 h-4" /> iPhone / iPad (Safari)
+                  </div>
+                  <p className="leading-relaxed">
+                    Πάτα το κουμπί <strong>Κοινή χρήση</strong> (τετράγωνο με το βελάκι) και διάλεξε <strong>«Προσθήκη στην οθόνη Αφετηρίας»</strong>.
+                  </p>
+                </div>
+              )}
+
+              {/* Desktop / Other — Show concise guide for mobile + quick QR button */}
+              {!isAndroidBrowser && !isIOS && (
+                <>
+                  <div className="rounded-2xl border border-white/10 bg-obsidian/70 p-3.5">
+                    <div className="font-bold text-gold-300 flex items-center gap-1.5 mb-1">
+                      <Share className="w-4 h-4" /> iPhone / iPad (Safari)
+                    </div>
+                    <p className="leading-relaxed">
+                      Πάτα το κουμπί Κοινή χρήση (τετράγωνο με το βελάκι) και διάλεξε «Προσθήκη στην οθόνη Αφετηρίας».
+                    </p>
+                  </div>
+                  <div className="rounded-2xl border border-white/10 bg-obsidian/70 p-3.5">
+                    <div className="font-bold text-gold-300 flex items-center gap-1.5 mb-1">
+                      <Download className="w-4 h-4" /> Android
+                    </div>
+                    <p className="leading-relaxed">
+                      Άνοιξε τη σελίδα από Android κινητό για άμεση λήψη της εφαρμογής (.apk) ή προσθήκη μέσω Chrome.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowInstallModal(false);
+                      setShowQrModal(true);
+                    }}
+                    className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-obsidian font-extrabold text-xs py-2.5 px-3 transition-colors"
+                  >
+                    <QrCode className="w-4 h-4" />
+                    Άνοιγμα QR Code για σάρωση από κινητό
+                  </button>
+                </>
+              )}
             </div>
           </div>
         </div>

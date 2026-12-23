@@ -278,30 +278,50 @@ export const AssociationHub: React.FC<AssociationHubProps> = ({
               </button>
             </div>
             <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={onOpenQrModal}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-obsidian font-extrabold text-xs px-4 py-2.5 transition-colors"
-              >
-                <QrCode className="w-3.5 h-3.5" />
-                Προβολή QR Code
-              </button>
-              <button
-                type="button"
-                onClick={onOpenInstallGuide}
-                className="inline-flex items-center gap-2 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold text-xs px-4 py-2.5 transition-colors"
-              >
-                Οδηγίες εγκατάστασης
-              </button>
-              {isAndroidBrowser && (
-                <a
-                  href="./download/PsifiakosDafnos.apk"
-                  download="PsifiakosDafnos.apk"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-gold-500/45 bg-gold-500/15 hover:bg-gold-500/25 text-gold-300 font-bold text-xs px-4 py-2.5 transition-colors"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  Λήψη Android (.apk)
-                </a>
+              {isAndroidBrowser ? (
+                <>
+                  <a
+                    href="./download/PsifiakosDafnos.apk"
+                    download="PsifiakosDafnos.apk"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-obsidian font-extrabold text-xs px-4 py-2.5 transition-colors"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    Λήψη Android (.apk)
+                  </a>
+                  <button
+                    type="button"
+                    onClick={onOpenQrModal}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold text-xs px-4 py-2.5 transition-colors"
+                  >
+                    <QrCode className="w-3.5 h-3.5 text-gold-400" />
+                    Κωδικός QR
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onOpenInstallGuide}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-parchment/80 font-semibold text-xs px-3.5 py-2.5 transition-colors"
+                  >
+                    Ή μέσω Chrome
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={onOpenQrModal}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-obsidian font-extrabold text-xs px-4 py-2.5 transition-colors"
+                  >
+                    <QrCode className="w-3.5 h-3.5" />
+                    Προβολή QR Code
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onOpenInstallGuide}
+                    className="inline-flex items-center gap-2 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold text-xs px-4 py-2.5 transition-colors"
+                  >
+                    Οδηγίες εγκατάστασης
+                  </button>
+                </>
               )}
             </div>
 
