@@ -51,7 +51,6 @@ function getTodayIso(): string {
 
 export const HomeView: React.FC<HomeViewProps> = ({
   posts,
-  isLiveSynced,
   weather,
   onNavigate,
   onToast,
@@ -305,17 +304,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
       <section className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
-            <div className="flex items-center gap-2">
-              <h2 className="font-heritage text-2xl sm:text-3xl font-bold text-white">
-                Ανακοινώσεις & Νέα
-              </h2>
-              {isLiveSynced && (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                  Ζωντανή σύνδεση
-                </span>
-              )}
-            </div>
+            <h2 className="font-heritage text-2xl sm:text-3xl font-bold text-white">
+              Ανακοινώσεις & Νέα
+            </h2>
             <p className="text-sm text-parchment/65 mt-0.5">
               Ενημερώνονται αυτόματα από το επίσημο ιστολόγιο της Ένωσης, με προσθήκη εκδηλώσεων στο
               ημερολόγιο.
