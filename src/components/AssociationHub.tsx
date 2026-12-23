@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   Bell,
+  Download,
   ExternalLink,
   Mail,
   QrCode,
@@ -20,12 +21,14 @@ import {
 
 interface AssociationHubProps {
   lang: 'el' | 'en';
+  isAndroidBrowser?: boolean;
   onOpenInstallGuide: () => void;
   onOpenQrModal: () => void;
 }
 
 export const AssociationHub: React.FC<AssociationHubProps> = ({
   lang,
+  isAndroidBrowser = false,
   onOpenInstallGuide,
   onOpenQrModal,
 }) => {
@@ -290,6 +293,16 @@ export const AssociationHub: React.FC<AssociationHubProps> = ({
               >
                 Οδηγίες εγκατάστασης
               </button>
+              {isAndroidBrowser && (
+                <a
+                  href="./download/PsifiakosDafnos.apk"
+                  download="PsifiakosDafnos.apk"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-gold-500/45 bg-gold-500/15 hover:bg-gold-500/25 text-gold-300 font-bold text-xs px-4 py-2.5 transition-colors"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  Λήψη Android (.apk)
+                </a>
+              )}
             </div>
 
             <div className="pt-3 border-t border-white/10 flex flex-wrap gap-4 text-xs text-parchment/65">

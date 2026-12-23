@@ -27,6 +27,7 @@ import {
 } from './utils/liveData';
 
 const APP_PUBLIC_URL = 'https://diamatha.github.io/psifiakos-dafnos/';
+const APK_DOWNLOAD_URL = './download/PsifiakosDafnos.apk';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -44,12 +45,17 @@ export default function App() {
   const [showInstallModal, setShowInstallModal] = useState(false);
   const [showQrModal, setShowQrModal] = useState(false);
   const [isStandalone, setIsStandalone] = useState(false);
+  const [isAndroidBrowser, setIsAndroidBrowser] = useState(false);
 
   useEffect(() => {
+    const ua = window.navigator.userAgent || '';
+    const isNativeApp = /PsifiakosDafnosApp/i.test(ua);
     const standalone =
+      isNativeApp ||
       window.matchMedia('(display-mode: standalone)').matches ||
       (window.navigator as unknown as { standalone?: boolean }).standalone === true;
     setIsStandalone(standalone);
+    setIsAndroidBrowser(/android/i.test(ua) && !isNativeApp);
   }, []);
 
   useEffect(() => {
@@ -205,6 +211,7 @@ export default function App() {
         {tab === 'association' && (
           <AssociationHub
             lang="el"
+            isAndroidBrowser={isAndroidBrowser}
             onOpenInstallGuide={() => setShowInstallModal(true)}
             onOpenQrModal={() => setShowQrModal(true)}
           />
@@ -353,13 +360,28 @@ export default function App() {
                   Πάτα το κουμπί Κοινή χρήση (τετράγωνο με το βελάκι πάνω) και διάλεξε «Προσθήκη στην οθόνη Αφετηρίας».
                 </p>
               </div>
-              <div className="rounded-2xl border border-white/10 bg-obsidian/70 p-3.5">
-                <div className="font-bold text-gold-300 flex items-center gap-1.5 mb-1">
+              <div className="rounded-2xl border border-white/10 bg-obsidian/70 p-3.5 space-y-2.5">
+                <div className="font-bold text-gold-300 flex items-center gap-1.5">
                   <Download className="w-4 h-4" /> Android (Chrome)
                 </div>
                 <p className="leading-relaxed">
                   Πάτα τις 3 τελείες (⋮) πάνω δεξιά και διάλεξε «Εγκατάσταση εφαρμογής» ή «Προσθήκη στην αρχική οθόνη».
                 </p>
+                {isAndroidBrowser && (
+                  <div className="pt-2 border-t border-white/10 space-y-1.5">
+                    <a
+                      href={APK_DOWNLOAD_URL}
+                      download="PsifiakosDafnos.apk"
+                      className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-obsidian font-extrabold text-xs py-2.5 px-3 transition-colors"
+                    >
+                      <Download className="w-4 h-4" />
+                      Άμεση λήψη εφαρμογής Android (.apk)
+                    </a>
+                    <p className="text-[11px] text-parchment/60 leading-snug">
+                      Εναλλακτικά, κατέβασε το αρχείο .apk (726 KB) και πάτησε «Εγκατάσταση».
+                    </p>
+                  </div>
+                )}
               </div>
             </div>
           </div>

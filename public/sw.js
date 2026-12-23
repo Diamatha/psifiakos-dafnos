@@ -1,4 +1,4 @@
-const CACHE_NAME = 'psifiakos-dafnos-v9';
+const CACHE_NAME = 'psifiakos-dafnos-v10';
 const CORE_ASSETS = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './qr-psifiakos-dafnos.png'];
 
 self.addEventListener('install', (event) => {
@@ -19,6 +19,7 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.endsWith('.apk')) return;
 
   event.respondWith(
     caches.match(event.request).then((cached) => {
