@@ -298,19 +298,25 @@ export const MapExplore: React.FC<MapExploreProps> = ({ lang, onToast }) => {
               ? `Σημεία ενδιαφέροντος (${cardListPois.length})`
               : `Landmarks (${cardListPois.length})`}
           </h2>
-          <button
-            type="button"
-            onClick={() => setShowAllInList((v) => !v)}
-            className="text-xs font-semibold text-gold-300 hover:text-gold-200 underline underline-offset-4"
-          >
-            {showAllInList
-              ? lang === 'el'
-                ? 'Εμφάνιση μόνο σημείων με φωτογραφίες (25)'
-                : 'Show photographed landmarks only (25)'
-              : lang === 'el'
-              ? `Εμφάνιση όλων των σημείων χάρτη (${filteredMapPois.length})`
-              : `Show all map points (${filteredMapPois.length})`}
-          </button>
+          {filteredMapPois.some((p) => p.images.length === 0) && (
+            <button
+              type="button"
+              onClick={() => setShowAllInList((v) => !v)}
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                showAllInList
+                  ? 'border-gold-400 bg-gold-500 text-obsidian font-bold'
+                  : 'border-gold-500/35 bg-gold-500/10 hover:bg-gold-500/20 text-gold-300'
+              }`}
+            >
+              {showAllInList
+                ? lang === 'el'
+                  ? `Μόνο με φωτογραφίες (${filteredMapPois.filter((p) => p.images.length > 0).length})`
+                  : `With photos only (${filteredMapPois.filter((p) => p.images.length > 0).length})`
+                : lang === 'el'
+                ? `Εμφάνιση όλων των σημείων χάρτη (${filteredMapPois.length})`
+                : `Show all map points (${filteredMapPois.length})`}
+            </button>
+          )}
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
