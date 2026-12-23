@@ -1,0 +1,300 @@
+import React from 'react';
+import {
+  Bell,
+  ExternalLink,
+  Mail,
+  Send,
+  Shield,
+  Smartphone,
+  Users,
+} from 'lucide-react';
+import crestImg from '../assets/crest.png';
+import {
+  BLOG_URL,
+  BOARD_MEMBERS,
+  CONTACT_FORM_ACTION,
+  FACEBOOK_GROUP_URL,
+  MAILCHIMP_ACTION,
+} from '../data/villageData';
+
+interface AssociationHubProps {
+  lang: 'el' | 'en';
+  onOpenInstallGuide: () => void;
+}
+
+export const AssociationHub: React.FC<AssociationHubProps> = ({
+  lang,
+  onOpenInstallGuide,
+}) => {
+  return (
+    <div className="space-y-8 pb-6">
+      {/* Identity Card */}
+      <section className="rounded-3xl border border-gold-500/30 bg-gradient-to-br from-charcoal to-obsidian p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-6">
+        <img
+          src={crestImg}
+          alt="Ένωση Δαφναίων Δωρίδας 1935"
+          className="w-24 h-24 rounded-full ring-2 ring-gold-500/60 bg-obsidian p-1 shrink-0"
+        />
+        <div className="text-center sm:text-left">
+          <div className="text-xs font-bold uppercase tracking-[0.2em] text-gold-400">
+            {lang === 'el' ? 'Ιστορικός Σύλλογος από το 1935' : 'Cultural Association since 1935'}
+          </div>
+          <h1 className="font-heritage text-3xl sm:text-4xl font-bold text-white mt-1">
+            {lang === 'el' ? 'Ένωση Δαφναίων Δωρίδας 1935' : 'Association of Dafnaioi of Dorida 1935'}
+          </h1>
+          <p className="mt-2 text-sm text-parchment/75 max-w-2xl leading-relaxed">
+            {lang === 'el'
+              ? 'Ενώνουμε τους Δαφναίους της Ελλάδας και του εξωτερικού, διαφυλάσσουμε την ιστορία, τις παραδόσεις και την ψηφιακή μνήμη του χωριού μας.'
+              : 'Connecting Dafnaioi in Greece and abroad while preserving the history, traditions, and digital heritage of our village.'}
+          </p>
+          <div className="mt-4 flex flex-wrap justify-center sm:justify-start gap-2.5">
+            <a
+              href={BLOG_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-obsidian font-bold text-xs px-4 py-2 transition-colors"
+            >
+              {lang === 'el' ? 'Ιστολόγιο Ένωσης' : 'Official Blog'}
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+            <a
+              href={FACEBOOK_GROUP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-gold-500/40 bg-white/5 hover:bg-gold-500/15 text-gold-300 font-bold text-xs px-4 py-2 transition-colors"
+            >
+              Facebook Group
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+            <a
+              href="mailto:enosidafnou@gmail.com"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-parchment font-semibold text-xs px-4 py-2 transition-colors"
+            >
+              <Mail className="w-3.5 h-3.5 text-gold-400" />
+              enosidafnou@gmail.com
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* Board of Directors */}
+      <section className="space-y-4">
+        <div className="flex items-center gap-2.5">
+          <Users className="w-5 h-5 text-gold-400" />
+          <h2 className="font-heritage text-2xl sm:text-3xl font-bold text-white">
+            {lang === 'el' ? 'Διοικητικό Συμβούλιο (7 Μέλη)' : 'Board of Directors (7 Members)'}
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          {BOARD_MEMBERS.map((m, idx) => (
+            <div
+              key={m.name}
+              className={`rounded-2xl border p-4 ${
+                idx === 0
+                  ? 'border-gold-400/50 bg-gradient-to-br from-gold-500/15 to-charcoal'
+                  : 'border-white/10 bg-charcoal'
+              }`}
+            >
+              <div className="text-[11px] font-bold uppercase tracking-wider text-gold-400">
+                {lang === 'el' ? m.role : m.roleEn}
+              </div>
+              <div className="font-bold text-base text-white mt-1">{m.name}</div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Contact / Old Photos Submission & Newsletter */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Contact & Send Photos Form */}
+        <section className="rounded-3xl border border-white/10 bg-charcoal p-6">
+          <div className="flex items-center gap-2 text-gold-400 text-xs font-bold uppercase tracking-wider">
+            <Send className="w-4 h-4" />
+            {lang === 'el' ? 'Επικοινωνία & Ψηφιακή Μνήμη' : 'Contact & Photo Submissions'}
+          </div>
+          <h2 className="font-heritage text-2xl font-bold text-white mt-1">
+            {lang === 'el'
+              ? 'Στείλε μήνυμα ή παλιές φωτογραφίες'
+              : 'Send a Message or Archival Photos'}
+          </h2>
+          <p className="text-xs text-parchment/70 mt-1 mb-5">
+            {lang === 'el'
+              ? 'Επικοινώνησε με το Δ.Σ., δήλωσε ενδιαφέρον εγγραφής μέλους ή στείλε παλιές φωτογραφίες του χωριού (π.χ. για τα 4 ξωκλήσια).'
+              : 'Reach the Board, inquire about membership, or share archival village photos.'}
+          </p>
+
+          <form
+            action={CONTACT_FORM_ACTION}
+            method="POST"
+            encType="multipart/form-data"
+            target="_blank"
+            className="space-y-3.5"
+          >
+            <input type="hidden" name="_subject" value="Μήνυμα από την εφαρμογή Ψηφιακός Δάφνος" />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-semibold text-parchment/80 mb-1">
+                  {lang === 'el' ? 'Όνομα *' : 'First Name *'}
+                </label>
+                <input
+                  type="text"
+                  name="First-Name"
+                  required
+                  className="w-full rounded-xl border border-white/15 bg-obsidian px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-gold-400"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-parchment/80 mb-1">
+                  {lang === 'el' ? 'Επώνυμο *' : 'Last Name *'}
+                </label>
+                <input
+                  type="text"
+                  name="Last-Name"
+                  required
+                  className="w-full rounded-xl border border-white/15 bg-obsidian px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-gold-400"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-parchment/80 mb-1">Email *</label>
+              <input
+                type="email"
+                name="email"
+                required
+                className="w-full rounded-xl border border-white/15 bg-obsidian px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-gold-400"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-parchment/80 mb-1">
+                {lang === 'el' ? 'Επισύναψη φωτογραφίας / αρχείου (προαιρετικό)' : 'Attach photo / file (optional)'}
+              </label>
+              <input
+                type="file"
+                name="attachment"
+                className="w-full rounded-xl border border-white/15 bg-obsidian px-3 py-2 text-xs text-parchment/80 file:mr-3 file:rounded-lg file:border-0 file:bg-gold-500/20 file:px-3 file:py-1 file:text-xs file:font-bold file:text-gold-300"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-parchment/80 mb-1">
+                {lang === 'el' ? 'Μήνυμα *' : 'Message *'}
+              </label>
+              <textarea
+                name="message"
+                rows={4}
+                required
+                className="w-full rounded-xl border border-white/15 bg-obsidian px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-gold-400"
+              />
+            </div>
+
+            <button
+              type="submit"
+              className="w-full rounded-xl bg-gold-500 hover:bg-gold-400 text-obsidian font-bold text-sm py-3 transition-colors"
+            >
+              {lang === 'el' ? 'Αποστολή στην Ένωση' : 'Send to Association'}
+            </button>
+          </form>
+        </section>
+
+        {/* Newsletter + PWA Install + Legal */}
+        <div className="space-y-6">
+          <section className="rounded-3xl border border-white/10 bg-charcoal p-6">
+            <div className="flex items-center gap-2 text-gold-400 text-xs font-bold uppercase tracking-wider">
+              <Bell className="w-4 h-4" />
+              Newsletter
+            </div>
+            <h2 className="font-heritage text-2xl font-bold text-white mt-1">
+              {lang === 'el' ? 'Εγγραφή σε Ενημερώσεις' : 'Subscribe to Updates'}
+            </h2>
+            <p className="text-xs text-parchment/70 mt-1 mb-4">
+              {lang === 'el'
+                ? 'Λάβε νέα, προσκλήσεις σε ανταμώματα και νέα φύλλα της εφημερίδας «Ο Δάφνος» στο email σου.'
+                : 'Receive announcements, event invitations, and new newspaper issues by email.'}
+            </p>
+            <form
+              action={MAILCHIMP_ACTION}
+              method="POST"
+              target="_blank"
+              className="space-y-3"
+            >
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <input
+                  type="text"
+                  name="FNAME"
+                  required
+                  placeholder={lang === 'el' ? 'Όνομα *' : 'First Name *'}
+                  className="w-full rounded-xl border border-white/15 bg-obsidian px-3.5 py-2.5 text-sm text-white placeholder:text-parchment/45 focus:outline-none focus:border-gold-400"
+                />
+                <input
+                  type="text"
+                  name="LNAME"
+                  required
+                  placeholder={lang === 'el' ? 'Επώνυμο *' : 'Last Name *'}
+                  className="w-full rounded-xl border border-white/15 bg-obsidian px-3.5 py-2.5 text-sm text-white placeholder:text-parchment/45 focus:outline-none focus:border-gold-400"
+                />
+              </div>
+              <input
+                type="email"
+                name="EMAIL"
+                required
+                placeholder="Email *"
+                className="w-full rounded-xl border border-white/15 bg-obsidian px-3.5 py-2.5 text-sm text-white placeholder:text-parchment/45 focus:outline-none focus:border-gold-400"
+              />
+              <div className="hidden" aria-hidden="true">
+                <input type="text" name="b_a053a0d2010667909c1564385_5609df0ff2" tabIndex={-1} defaultValue="" />
+              </div>
+              <button
+                type="submit"
+                className="w-full rounded-xl border border-gold-500/50 bg-gold-500/15 hover:bg-gold-500/25 text-gold-300 font-bold text-sm py-2.5 transition-colors"
+              >
+                {lang === 'el' ? 'Εγγραφή στο Newsletter' : 'Subscribe'}
+              </button>
+            </form>
+          </section>
+
+          <section className="rounded-3xl border border-gold-500/25 bg-gradient-to-br from-charcoal to-obsidian p-6 space-y-3">
+            <div className="flex items-center gap-2 text-gold-400 font-bold text-sm">
+              <Smartphone className="w-4 h-4" />
+              {lang === 'el' ? 'Εγκατάσταση σαν Εφαρμογή στο Κινητό' : 'Install on Phone Home Screen'}
+            </div>
+            <p className="text-xs text-parchment/75 leading-relaxed">
+              {lang === 'el'
+                ? 'Αποθήκευσε τον «Ψηφιακό Δάφνο» στην αρχική οθόνη του κινητού ή του tablet σου (Android & iPhone/iPad) με το έμβλημα του 1935 — εντελώς δωρεάν, χωρίς App Store.'
+                : 'Add Digital Dafnos to your Android, iPhone, or iPad home screen with the 1935 crest icon — completely free.'}
+            </p>
+            <button
+              type="button"
+              onClick={onOpenInstallGuide}
+              className="inline-flex items-center gap-2 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold text-xs px-4 py-2.5 transition-colors"
+            >
+              {lang === 'el' ? 'Οδηγίες εγκατάστασης' : 'How to install'}
+            </button>
+
+            <div className="pt-3 border-t border-white/10 flex flex-wrap gap-4 text-xs text-parchment/65">
+              <a
+                href={`${BLOG_URL}/p/blog-page_89.html`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 hover:text-gold-300"
+              >
+                <Shield className="w-3.5 h-3.5" />
+                {lang === 'el' ? 'Πολιτική Απορρήτου' : 'Privacy Policy'}
+              </a>
+              <a
+                href={`${BLOG_URL}/p/blog-page_98.html`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-gold-300"
+              >
+                {lang === 'el' ? 'Δήλωση Ιδιοκτησίας' : 'Ownership Notice'}
+              </a>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  );
+};
