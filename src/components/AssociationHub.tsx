@@ -13,7 +13,6 @@ import {
   BLOG_URL,
   BOARD_MEMBERS,
   CONTACT_FORM_ACTION,
-  FACEBOOK_GROUP_URL,
   MAILCHIMP_ACTION,
 } from '../data/villageData';
 
@@ -55,15 +54,6 @@ export const AssociationHub: React.FC<AssociationHubProps> = ({
               className="inline-flex items-center gap-1.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-obsidian font-bold text-xs px-4 py-2 transition-colors"
             >
               {lang === 'el' ? 'Ιστολόγιο Ένωσης' : 'Official Blog'}
-              <ExternalLink className="w-3.5 h-3.5" />
-            </a>
-            <a
-              href={FACEBOOK_GROUP_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-gold-500/40 bg-white/5 hover:bg-gold-500/15 text-gold-300 font-bold text-xs px-4 py-2 transition-colors"
-            >
-              Facebook Group
               <ExternalLink className="w-3.5 h-3.5" />
             </a>
             <a

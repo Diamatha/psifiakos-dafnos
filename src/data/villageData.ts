@@ -64,7 +64,6 @@ export interface AnnualEvent {
 
 export const VILLAGE_CENTER = { lat: 38.639947, lng: 22.099143 };
 export const BLOG_URL = 'https://enosidafnou.blogspot.com';
-export const FACEBOOK_GROUP_URL = 'https://www.facebook.com/groups/25977138343/';
 export const NEWSPAPER_FOLDER_URL = 'https://drive.google.com/drive/folders/1-o8xzP_xg6NEMTdteTk0rg9-4N3BLvYH';
 export const PHOTO_ARCHIVE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzXswX6GMlxnhrV0eiFNB_3DMQJhO01qMlfPx4fO-90wnoQ0Kxr4dzAH_Mw-vmOzTMbPw/exec';
 export const CONTACT_FORM_ACTION = 'https://formsubmit.co/enosidafnou@gmail.com';
@@ -506,7 +505,7 @@ export const NEWSPAPER_ISSUES: NewspaperIssue[] = [
 ];
 
 export const VIDEOS: VideoItem[] = [
-  { title: 'Εκδηλώσεις Ένωσης Δαφναίων Δωρίδας Καλοκαίρι 2025', youtubeId: '5foJiPFDvpc', url: 'https://www.youtube.com/watch?v=5foJiPFDvpc', desc: 'Στιγμές από τις καλοκαιρινές εκδηλώσεις της Ένωσης στον Δάφνο. Το πρωτότυπο βίντεο του γλεντιού βρίσκεται στην ομάδα μας στο Facebook.' },
+  { title: 'Εκδηλώσεις Ένωσης Δαφναίων Δωρίδας Καλοκαίρι 2025', youtubeId: '5foJiPFDvpc', url: 'https://www.youtube.com/watch?v=5foJiPFDvpc', desc: 'Στιγμές από τις καλοκαιρινές εκδηλώσεις της Ένωσης στον Δάφνο.' },
   { title: 'Οδοιπορικό στον Δάφνο 1988', youtubeId: 'SnXQEyM7w6Y', url: 'https://www.youtube.com/watch?v=SnXQEyM7w6Y', desc: 'Σπάνιο αρχειακό οδοιπορικό στο χωριό μας το 1988 — πολύτιμη ψηφιακή μνήμη.' },
   { title: '«Περίχωρα» του Δάφνου', youtubeId: 'Q2SkVNVPWAg', url: 'https://www.youtube.com/watch?v=Q2SkVNVPWAg', desc: 'Εναέριες λήψεις και εικόνες από τα περίχωρα και τη φύση των Βαρδουσίων.' },
   { title: 'Ιστορίες από τους παλιούς του Δάφνου', youtubeId: 'SClMe81U0FE', url: 'https://www.youtube.com/watch?v=SClMe81U0FE', desc: 'Αφηγήσεις και μνήμες από τους παλαιότερους Δαφναίους.' },
