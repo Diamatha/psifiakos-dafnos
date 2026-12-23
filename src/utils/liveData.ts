@@ -244,46 +244,230 @@ export function distanceKm(lat1: number, lon1: number, lat2: number, lon2: numbe
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
-export function formatGreekDate(iso: string, lang: 'el' | 'en'): string {
+export function formatGreekDate(iso: string, _lang: 'el' | 'en' = 'el'): string {
   if (!iso) return '';
   const d = new Date(iso + 'T12:00:00');
   if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleDateString(lang === 'el' ? 'el-GR' : 'en-GB', {
+  return d.toLocaleDateString('el-GR', {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
   });
 }
 
-export function downloadIcsEvent(title: string, location: string, desc: string, month: number, day: number) {
-  const now = new Date();
-  let year = now.getFullYear();
-  const target = new Date(year, month - 1, day);
-  if (target < now) year += 1;
-  const pad = (n: number) => String(n).padStart(2, '0');
-  const start = `${year}${pad(month)}${pad(day)}`;
-  const endDate = new Date(year, month - 1, day + 1);
-  const end = `${endDate.getFullYear()}${pad(endDate.getMonth() + 1)}${pad(endDate.getDate())}`;
+export interface ExtractedAnnouncementEvent {
+  year: number;
+  month: number; // 1-12
+  day: number; // 1-31
+  hour?: number;
+  minute?: number;
+  isoDate: string; // YYYY-MM-DD
+  label: string;
+}
 
-  const ics = [
+const GREEK_MONTHS: Record<string, number> = {
+  ιανουαριου: 1,
+  ιανουαριος: 1,
+  γεναρη: 1,
+  φεβρουαριου: 2,
+  φεβρουαριος: 2,
+  φλεβαρη: 2,
+  μαρτιου: 3,
+  μαρτιος: 3,
+  μαρτη: 3,
+  απριλιου: 4,
+  απριλιος: 4,
+  απριλη: 4,
+  μαιου: 5,
+  μαιος: 5,
+  μαη: 5,
+  ιουνιου: 6,
+  ιουνιος: 6,
+  ιουλιου: 7,
+  ιουλιος: 7,
+  αυγουστου: 8,
+  αυγουστος: 8,
+  σεπτεμβριου: 9,
+  σεπτεμβριος: 9,
+  οκτωβριου: 10,
+  οκτωβριος: 10,
+  νοεμβριου: 11,
+  νοεμβριος: 11,
+  δεκεμβριου: 12,
+  δεκεμβριος: 12,
+};
+
+function stripGreekAccents(str: string): string {
+  return str
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+}
+
+function htmlToPlainText(html?: string): string {
+  if (!html) return '';
+  return html
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+export function extractAnnouncementEvent(post: BlogPost): ExtractedAnnouncementEvent | null {
+  const combined = `${post.title}\n${htmlToPlainText(post.contentHtml)}\n${post.summary}`;
+  const normalized = stripGreekAccents(combined);
+
+  const pubParts = (post.date || '').split('-').map(Number);
+  const fallbackYear =
+    pubParts.length === 3 && pubParts[0] >= 2000 ? pubParts[0] : new Date().getFullYear();
+  const fallbackMonth = pubParts.length === 3 && pubParts[1] >= 1 ? pubParts[1] : 1;
+  const fallbackDay = pubParts.length === 3 && pubParts[2] >= 1 ? pubParts[2] : 1;
+
+  let year: number | null = null;
+  let month: number | null = null;
+  let day: number | null = null;
+
+  // 1) Greek text date: e.g. "15 Αυγούστου 2026" or "23 Απριλίου" or "Κυριακή 8 Φεβρουαρίου 2026"
+  const monthNamesPattern = Object.keys(GREEK_MONTHS).join('|');
+  const textDateRe = new RegExp(
+    `(?<![0-9])([0-3]?\\d)(?:η|ης)?\\s+(${monthNamesPattern})(?![α-ω])(?:\\s*,?\\s*(20\\d{2}))?`
+  );
+  const textMatch = normalized.match(textDateRe);
+  if (textMatch) {
+    const d = Number(textMatch[1]);
+    const m = GREEK_MONTHS[textMatch[2]];
+    const y = textMatch[3] ? Number(textMatch[3]) : null;
+    if (d >= 1 && d <= 31 && m >= 1 && m <= 12) {
+      day = d;
+      month = m;
+      year = y;
+    }
+  }
+
+  // 2) Numeric date: e.g. "15/08/2026", "23.4.2026", "10-05-2026"
+  if (day === null || month === null) {
+    const numRe = /(?<![0-9])([0-3]?\d)[/.-]([01]?\d)[/.-](20\d{2})(?![0-9])/;
+    const numMatch = normalized.match(numRe);
+    if (numMatch) {
+      const d = Number(numMatch[1]);
+      const m = Number(numMatch[2]);
+      const y = Number(numMatch[3]);
+      if (d >= 1 && d <= 31 && m >= 1 && m <= 12) {
+        day = d;
+        month = m;
+        year = y;
+      }
+    }
+  }
+
+  if (day === null || month === null) return null;
+
+  if (year === null) {
+    year =
+      month < fallbackMonth || (month === fallbackMonth && day < fallbackDay - 7)
+        ? fallbackYear + 1
+        : fallbackYear;
+  }
+
+  // Optional time extraction: e.g. "στις 11:30", "ώρα 19:00", "20:30"
+  let hour: number | undefined;
+  let minute: number | undefined;
+  const timeMatch =
+    normalized.match(/(?:ωρα|στις|απο)\s*([0-2]?\d)[:.]([0-5]\d)(?![0-9])/) ||
+    normalized.match(/(?<![0-9])([01]\d|2[0-3]):([0-5]\d)(?![0-9])/);
+  if (timeMatch) {
+    const h = Number(timeMatch[1]);
+    const min = Number(timeMatch[2]);
+    if (h >= 0 && h <= 23 && min >= 0 && min <= 59) {
+      hour = h;
+      minute = min;
+    }
+  }
+
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const isoDate = `${year}-${pad(month)}-${pad(day)}`;
+  const dateLabel = formatGreekDate(isoDate);
+  const timeLabel =
+    hour !== undefined && minute !== undefined ? ` · ${pad(hour)}:${pad(minute)}` : '';
+
+  return {
+    year,
+    month,
+    day,
+    hour,
+    minute,
+    isoDate,
+    label: `${dateLabel}${timeLabel}`,
+  };
+}
+
+function escapeIcsText(text: string): string {
+  return text
+    .replace(/\\/g, '\\\\')
+    .replace(/\r?\n/g, '\\n')
+    .replace(/,/g, '\\,')
+    .replace(/;/g, '\\;');
+}
+
+export function downloadIcsEvent(
+  title: string,
+  location: string,
+  desc: string,
+  month: number,
+  day: number,
+  options?: { year?: number; hour?: number; minute?: number; url?: string }
+) {
+  const now = new Date();
+  let year = options?.year ?? now.getFullYear();
+  if (!options?.year) {
+    const target = new Date(year, month - 1, day);
+    if (target < now) year += 1;
+  }
+  const pad = (n: number) => String(n).padStart(2, '0');
+
+  let dtStartLine: string;
+  let dtEndLine: string;
+  const fileStamp = `${year}${pad(month)}${pad(day)}`;
+
+  if (options?.hour !== undefined && options?.minute !== undefined) {
+    const startDt = new Date(year, month - 1, day, options.hour, options.minute);
+    const endDt = new Date(startDt.getTime() + 2 * 60 * 60 * 1000); // 2-hour duration
+    const fmt = (d: Date) =>
+      `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(
+        d.getMinutes()
+      )}00`;
+    dtStartLine = `DTSTART:${fmt(startDt)}`;
+    dtEndLine = `DTEND:${fmt(endDt)}`;
+  } else {
+    const start = `${year}${pad(month)}${pad(day)}`;
+    const endDate = new Date(year, month - 1, day + 1);
+    const end = `${endDate.getFullYear()}${pad(endDate.getMonth() + 1)}${pad(endDate.getDate())}`;
+    dtStartLine = `DTSTART;VALUE=DATE:${start}`;
+    dtEndLine = `DTEND;VALUE=DATE:${end}`;
+  }
+
+  const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
     'PRODID:-//Enosi Dafnaion Doridas 1935//Psifiakos Dafnos//EL',
     'BEGIN:VEVENT',
-    `DTSTART;VALUE=DATE:${start}`,
-    `DTEND;VALUE=DATE:${end}`,
-    `SUMMARY:${title}`,
-    `LOCATION:${location}`,
-    `DESCRIPTION:${desc.replace(/\n/g, ' ')}`,
-    'END:VEVENT',
-    'END:VCALENDAR',
-  ].join('\r\n');
+    `UID:dafnos-${fileStamp}-${Date.now()}@enosidafnou.blogspot.com`,
+    dtStartLine,
+    dtEndLine,
+    `SUMMARY:${escapeIcsText(title)}`,
+    `LOCATION:${escapeIcsText(location)}`,
+    `DESCRIPTION:${escapeIcsText(desc)}`,
+  ];
+  if (options?.url) {
+    lines.push(`URL:${options.url}`);
+  }
+  lines.push('END:VEVENT', 'END:VCALENDAR');
 
-  const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+  const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `dafnos-${start}.ics`;
+  a.download = `dafnos-${fileStamp}.ics`;
   document.body.appendChild(a);
   a.click();
   a.remove();
