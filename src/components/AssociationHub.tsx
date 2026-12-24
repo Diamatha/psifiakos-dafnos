@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   Bell,
   Download,
@@ -10,7 +10,6 @@ import {
   Smartphone,
   Users,
 } from 'lucide-react';
-import { pushSupportedBasic, pushIsOn, enablePush, disablePush } from '../utils/push';
 import crestImg from '../assets/crest.png';
 import qrImg from '../assets/qr-psifiakos-dafnos.png';
 import {
@@ -35,35 +34,6 @@ export const AssociationHub: React.FC<AssociationHubProps> = ({
   onOpenInstallGuide,
   onOpenQrModal,
 }) => {
-  const bridge = (window as any).AndroidBridge;
-  const hasNativeNotif = !!bridge && typeof bridge.setNotifications === 'function';
-  const isIOSDevice = /iPad|iPhone|iPod/.test(navigator.userAgent);
-  const webPushAvailable = !hasNativeNotif && pushSupportedBasic();
-  const iosNeedsInstall = !hasNativeNotif && isIOSDevice && !isStandalone;
-  const showNotifCard = hasNativeNotif || webPushAvailable || iosNeedsInstall;
-  const [notifOn, setNotifOn] = useState<boolean>(
-    hasNativeNotif ? !!bridge.notificationsEnabled() : pushIsOn()
-  );
-  const [notifMsg, setNotifMsg] = useState('');
-  const toggleNotif = async () => {
-    setNotifMsg('');
-    if (hasNativeNotif) {
-      const next = !notifOn;
-      bridge.setNotifications(next);
-      setNotifOn(next);
-      return;
-    }
-    if (notifOn) {
-      disablePush();
-      setNotifOn(false);
-      return;
-    }
-    const r = await enablePush();
-    if (r === 'ok') setNotifOn(true);
-    else if (r === 'denied') setNotifMsg('Οι ειδοποιήσεις έχουν αποκλειστεί. Επιτρέψτε τες από τις ρυθμίσεις της συσκευής.');
-    else if (r === 'unsupported') setNotifMsg('Η συσκευή ή το πρόγραμμα περιήγησης δεν υποστηρίζει ειδοποιήσεις.');
-    else setNotifMsg('Κάτι πήγε στραβά. Δοκιμάστε ξανά αργότερα.');
-  };
   return (
     <div className="space-y-8 pb-6">
       {/* Identity Card */}
@@ -283,35 +253,6 @@ export const AssociationHub: React.FC<AssociationHubProps> = ({
               </button>
             </form>
           </section>
-
-          {showNotifCard && (
-            <section className="rounded-3xl border border-gold-500/25 bg-gradient-to-br from-charcoal to-obsidian p-6 space-y-3">
-              <div className="flex items-center justify-between gap-4">
-                <div className="space-y-1.5 flex-1">
-                  <div className="flex items-center gap-2 text-gold-400 font-bold text-sm">
-                    <Bell className="w-4 h-4" />
-                    Ειδοποιήσεις ανακοινώσεων
-                  </div>
-                  <p className="text-xs text-parchment/75 leading-relaxed">
-                    {iosNeedsInstall
-                      ? 'Στο iPhone οι ειδοποιήσεις δουλεύουν αφού προσθέσεις την εφαρμογή στην Οθόνη Αφετηρίας (Κοινοποίηση → Προσθήκη στην οθόνη αφετηρίας) και την ανοίξεις από εκεί. Απαιτείται iOS 16.4 ή νεότερο.'
-                      : 'Λάβε ειδοποίηση στο κινητό σου όταν ανεβαίνει νέα ανακοίνωση του Συλλόγου.'}
-                  </p>
-                </div>
-                {!iosNeedsInstall && (
-                  <button
-                    type="button"
-                    onClick={toggleNotif}
-                    aria-pressed={notifOn}
-                    className={`shrink-0 rounded-xl font-extrabold text-xs px-4 py-2.5 transition-colors ${notifOn ? 'bg-gold-500 text-obsidian' : 'border border-gold-500/50 text-gold-300'}`}
-                  >
-                    {notifOn ? '🔔 Ενεργές' : '🔕 Ενεργοποίηση'}
-                  </button>
-                )}
-              </div>
-              {notifMsg && <p className="text-xs text-red-300">{notifMsg}</p>}
-            </section>
-          )}
 
           <section className="rounded-3xl border border-gold-500/25 bg-gradient-to-br from-charcoal to-obsidian p-6 space-y-4">
             <div className="flex items-start justify-between gap-4">

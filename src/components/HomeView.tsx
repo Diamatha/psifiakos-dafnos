@@ -1,3 +1,4 @@
+import { QuickActions } from './QuickActions';
 import React, { useMemo, useState } from 'react';
 import {
   BookOpen,
@@ -41,6 +42,8 @@ interface HomeViewProps {
   weather: LiveWeather | null;
   onNavigate: (tab: TabKey, subTab?: 'history' | 'photos' | 'videos') => void;
   onToast: (msg: string) => void;
+  isStandalone?: boolean;
+  onOpenQrModal: () => void;
 }
 
 function getTodayIso(): string {
@@ -54,6 +57,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
   weather,
   onNavigate,
   onToast,
+  isStandalone = false,
+  onOpenQrModal,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedPost, setSelectedPost] = useState<BlogPost | null>(null);
@@ -299,6 +304,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
           </div>
         </div>
       </section>
+
+      <QuickActions isStandalone={isStandalone} onOpenQrModal={onOpenQrModal} onToast={onToast} />
 
       {/* Latest Announcements (Live Blogger Sync + Integrated Calendar Reminders) */}
       <section className="space-y-4">

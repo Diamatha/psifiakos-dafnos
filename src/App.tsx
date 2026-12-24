@@ -223,6 +223,8 @@ export default function App() {
             weather={weather}
             onNavigate={handleNavigate}
             onToast={showToast}
+            isStandalone={isStandalone}
+            onOpenQrModal={() => setShowQrModal(true)}
           />
         )}
         {tab === 'map' && <MapExplore lang="el" onToast={showToast} />}
