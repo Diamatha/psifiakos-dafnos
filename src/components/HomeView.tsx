@@ -152,23 +152,23 @@ export const HomeView: React.FC<HomeViewProps> = ({
         />
         <div className="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/80 to-obsidian/45" />
 
-        <div className="relative z-10 p-6 sm:p-8 lg:p-10">
+        <div className="relative z-10 p-5 sm:p-8 lg:p-10">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div className="flex items-start sm:items-center gap-4 sm:gap-5">
+            <div className="flex flex-col items-center text-center sm:flex-row sm:items-center sm:text-left gap-3.5 sm:gap-5">
               <img
                 src={crestImg}
                 alt="Ένωση Δαφναίων Δωρίδας 1935"
                 className="w-20 h-20 sm:w-24 sm:h-24 shrink-0 rounded-full ring-2 ring-gold-500/60 shadow-xl bg-obsidian/70 p-1"
               />
-              <div>
-                <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-gold-400 mb-1.5">
-                  <Sparkles className="w-3.5 h-3.5" />
-                  Ψηφιακός Δάφνος · Από το 1935
+              <div className="min-w-0">
+                <div className="inline-flex items-center justify-center sm:justify-start gap-1.5 text-[11px] sm:text-xs font-bold uppercase tracking-[0.18em] text-gold-400 mb-1.5">
+                  <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                  <span>Ψηφιακός Δάφνος · Από το 1935</span>
                 </div>
-                <h1 className="font-heritage text-3xl sm:text-4xl lg:text-5xl font-bold text-white leading-tight">
+                <h1 className="font-heritage text-[1.7rem] sm:text-4xl lg:text-5xl font-bold text-white leading-[1.15]">
                   Ένωση Δαφναίων Δωρίδας 1935
                 </h1>
-                <p className="mt-2 text-sm sm:text-base text-parchment/80 max-w-2xl leading-relaxed">
+                <p className="mt-2.5 text-sm sm:text-base text-parchment/80 max-w-2xl leading-relaxed">
                   Η ιστορία, ο χάρτης, οι εφημερίδες, οι φωτογραφίες και τα νέα του Δάφνου (πρώην
                   Βοστινίτσα) στα 1.050 μ. των Βαρδουσίων — πάντα στο κινητό σου.
                 </p>

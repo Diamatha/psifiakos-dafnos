@@ -45,12 +45,14 @@ export default function App() {
   const [showInstallModal, setShowInstallModal] = useState(false);
   const [showQrModal, setShowQrModal] = useState(false);
   const [isStandalone, setIsStandalone] = useState(false);
+  const [isAndroid, setIsAndroid] = useState(false);
   const [isAndroidBrowser, setIsAndroidBrowser] = useState(false);
   const [isIOS, setIsIOS] = useState(false);
 
   useEffect(() => {
     const ua = window.navigator.userAgent || '';
     const isNativeApp = /PsifiakosDafnosApp/i.test(ua);
+    const androidDetected = /android/i.test(ua);
     const standalone =
       isNativeApp ||
       window.matchMedia('(display-mode: standalone)').matches ||
@@ -59,7 +61,8 @@ export default function App() {
       /iPad|iPhone|iPod/i.test(ua) ||
       (window.navigator.platform === 'MacIntel' && window.navigator.maxTouchPoints > 1);
     setIsStandalone(standalone);
-    setIsAndroidBrowser(/android/i.test(ua) && !isNativeApp);
+    setIsAndroid(androidDetected);
+    setIsAndroidBrowser(androidDetected && !isNativeApp);
     setIsIOS(iosDetected);
   }, []);
 
@@ -229,6 +232,7 @@ export default function App() {
           <AssociationHub
             lang="el"
             isAndroidBrowser={isAndroidBrowser}
+            isStandalone={isStandalone}
             onOpenInstallGuide={() => setShowInstallModal(true)}
             onOpenQrModal={() => setShowQrModal(true)}
           />
@@ -357,7 +361,7 @@ export default function App() {
                 <div>
                   <h3 className="font-bold text-white">Εγκατάσταση Εφαρμογής</h3>
                   <p className="text-xs text-gold-400">
-                    {isAndroidBrowser
+                    {isAndroid
                       ? 'Android · Δωρεάν'
                       : isIOS
                       ? 'iPhone / iPad (Safari) · Δωρεάν'
@@ -417,8 +421,28 @@ export default function App() {
                 </>
               )}
 
+              {/* Already inside Android APK */}
+              {isAndroid && !isAndroidBrowser && (
+                <div className="rounded-2xl border border-gold-500/35 bg-obsidian/70 p-4 space-y-3">
+                  <p className="leading-relaxed text-white font-semibold">
+                    Η εφαρμογή «Ψηφιακός Δάφνος» είναι ήδη εγκατεστημένη στη συσκευή Android σας!
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowInstallModal(false);
+                      setShowQrModal(true);
+                    }}
+                    className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-obsidian font-extrabold text-xs py-2.5 px-3 transition-colors"
+                  >
+                    <QrCode className="w-4 h-4" />
+                    Μοιράσου με QR Code
+                  </button>
+                </div>
+              )}
+
               {/* iPhone / iPad — ONLY Safari instructions */}
-              {isIOS && !isAndroidBrowser && (
+              {isIOS && !isAndroid && (
                 <div className="rounded-2xl border border-gold-500/30 bg-obsidian/70 p-4 space-y-2">
                   <div className="font-bold text-gold-300 flex items-center gap-1.5">
                     <Share className="w-4 h-4" /> iPhone / iPad (Safari)
@@ -430,7 +454,7 @@ export default function App() {
               )}
 
               {/* Desktop / Other — Show concise guide for mobile + quick QR button */}
-              {!isAndroidBrowser && !isIOS && (
+              {!isAndroid && !isIOS && (
                 <>
                   <div className="rounded-2xl border border-white/10 bg-obsidian/70 p-3.5">
                     <div className="font-bold text-gold-300 flex items-center gap-1.5 mb-1">

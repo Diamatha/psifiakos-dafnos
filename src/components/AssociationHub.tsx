@@ -22,6 +22,7 @@ import {
 interface AssociationHubProps {
   lang: 'el' | 'en';
   isAndroidBrowser?: boolean;
+  isStandalone?: boolean;
   onOpenInstallGuide: () => void;
   onOpenQrModal: () => void;
 }
@@ -29,6 +30,7 @@ interface AssociationHubProps {
 export const AssociationHub: React.FC<AssociationHubProps> = ({
   lang,
   isAndroidBrowser = false,
+  isStandalone = false,
   onOpenInstallGuide,
   onOpenQrModal,
 }) => {
@@ -257,11 +259,12 @@ export const AssociationHub: React.FC<AssociationHubProps> = ({
               <div className="space-y-2 flex-1">
                 <div className="flex items-center gap-2 text-gold-400 font-bold text-sm">
                   <Smartphone className="w-4 h-4" />
-                  Εγκατάσταση & Μοίρασμα Εφαρμογής
+                  {isStandalone ? 'Μοιράσου την Εφαρμογή' : 'Εγκατάσταση & Μοίρασμα Εφαρμογής'}
                 </div>
                 <p className="text-xs text-parchment/75 leading-relaxed">
-                  Αποθήκευσε τον «Ψηφιακό Δάφνο» στην αρχική οθόνη (Android & iPhone/iPad) ή δείξε
-                  το QR code σε συγχωριανούς για να την κατεβάσουν σε 5 δευτερόλεπτα.
+                  {isStandalone
+                    ? 'Δείξε το QR code σε συγχωριανούς και φίλους για να εγκαταστήσουν τον «Ψηφιακό Δάφνο» στο κινητό τους σε 5 δευτερόλεπτα.'
+                    : 'Αποθήκευσε τον «Ψηφιακό Δάφνο» στο κινητό σου ή δείξε το QR code σε συγχωριανούς για να την κατεβάσουν σε 5 δευτερόλεπτα.'}
                 </p>
               </div>
               <button
@@ -278,7 +281,16 @@ export const AssociationHub: React.FC<AssociationHubProps> = ({
               </button>
             </div>
             <div className="flex flex-wrap gap-2">
-              {isAndroidBrowser ? (
+              {isStandalone ? (
+                <button
+                  type="button"
+                  onClick={onOpenQrModal}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-obsidian font-extrabold text-xs px-4 py-2.5 transition-colors"
+                >
+                  <QrCode className="w-3.5 h-3.5" />
+                  Προβολή QR Code
+                </button>
+              ) : isAndroidBrowser ? (
                 <>
                   <a
                     href="./download/PsifiakosDafnos.apk"

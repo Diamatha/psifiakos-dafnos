@@ -75,42 +75,42 @@ export const HeritageArchive: React.FC<HeritageArchiveProps> = ({
           {lang === 'el' ? 'Ιστορία, Φωτοθήκη & Βίντεο' : 'History, Photos & Videos'}
         </h1>
 
-        <div className="mt-5 grid grid-cols-3 gap-2 p-1.5 rounded-2xl bg-obsidian border border-white/10">
+        <div className="mt-5 grid grid-cols-3 gap-1.5 sm:gap-2 p-1.5 rounded-2xl bg-obsidian border border-white/10">
           <button
             type="button"
             onClick={() => setSubTab('history')}
-            className={`flex items-center justify-center gap-2 rounded-xl py-2.5 px-3 text-xs sm:text-sm font-bold transition-all ${
+            className={`flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 rounded-xl py-2.5 px-2 sm:px-3 text-[11px] sm:text-sm font-bold leading-tight text-center transition-all ${
               subTab === 'history'
                 ? 'bg-gold-500 text-obsidian shadow'
                 : 'text-parchment/75 hover:text-white'
             }`}
           >
-            <BookOpen className="w-4 h-4" />
-            {lang === 'el' ? 'Ιστορία' : 'History'}
+            <BookOpen className="w-4 h-4 shrink-0" />
+            <span>Ιστορία</span>
           </button>
           <button
             type="button"
             onClick={() => setSubTab('photos')}
-            className={`flex items-center justify-center gap-2 rounded-xl py-2.5 px-3 text-xs sm:text-sm font-bold transition-all ${
+            className={`flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 rounded-xl py-2.5 px-2 sm:px-3 text-[11px] sm:text-sm font-bold leading-tight text-center transition-all ${
               subTab === 'photos'
                 ? 'bg-gold-500 text-obsidian shadow'
                 : 'text-parchment/75 hover:text-white'
             }`}
           >
-            <Images className="w-4 h-4" />
-            {lang === 'el' ? `Φωτοθήκη (${allPhotos.length})` : `Photos (${allPhotos.length})`}
+            <Images className="w-4 h-4 shrink-0" />
+            <span>Φωτοθήκη ({allPhotos.length})</span>
           </button>
           <button
             type="button"
             onClick={() => setSubTab('videos')}
-            className={`flex items-center justify-center gap-2 rounded-xl py-2.5 px-3 text-xs sm:text-sm font-bold transition-all ${
+            className={`flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 rounded-xl py-2.5 px-2 sm:px-3 text-[11px] sm:text-sm font-bold leading-tight text-center transition-all ${
               subTab === 'videos'
                 ? 'bg-gold-500 text-obsidian shadow'
                 : 'text-parchment/75 hover:text-white'
             }`}
           >
-            <Film className="w-4 h-4" />
-            {lang === 'el' ? `Βίντεο (${VIDEOS.length})` : `Videos (${VIDEOS.length})`}
+            <Film className="w-4 h-4 shrink-0" />
+            <span>Βίντεο ({VIDEOS.length})</span>
           </button>
         </div>
       </div>
