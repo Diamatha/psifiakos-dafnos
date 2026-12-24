@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Bell,
   Download,
@@ -34,6 +34,16 @@ export const AssociationHub: React.FC<AssociationHubProps> = ({
   onOpenInstallGuide,
   onOpenQrModal,
 }) => {
+  const bridge = (window as any).AndroidBridge;
+  const hasNativeNotif = !!bridge && typeof bridge.setNotifications === 'function';
+  const [notifOn, setNotifOn] = useState<boolean>(
+    hasNativeNotif ? !!bridge.notificationsEnabled() : false
+  );
+  const toggleNotif = () => {
+    const next = !notifOn;
+    bridge.setNotifications(next);
+    setNotifOn(next);
+  };
   return (
     <div className="space-y-8 pb-6">
       {/* Identity Card */}
@@ -253,6 +263,28 @@ export const AssociationHub: React.FC<AssociationHubProps> = ({
               </button>
             </form>
           </section>
+
+          {hasNativeNotif && (
+            <section className="rounded-3xl border border-gold-500/25 bg-gradient-to-br from-charcoal to-obsidian p-6 flex items-center justify-between gap-4">
+              <div className="space-y-1.5 flex-1">
+                <div className="flex items-center gap-2 text-gold-400 font-bold text-sm">
+                  <Bell className="w-4 h-4" />
+                  Ειδοποιήσεις ανακοινώσεων
+                </div>
+                <p className="text-xs text-parchment/75 leading-relaxed">
+                  Λάβε ειδοποίηση στο κινητό σου όταν ανεβαίνει νέα ανακοίνωση του Συλλόγου.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={toggleNotif}
+                aria-pressed={notifOn}
+                className={`shrink-0 rounded-xl font-extrabold text-xs px-4 py-2.5 transition-colors ${notifOn ? 'bg-gold-500 text-obsidian' : 'border border-gold-500/50 text-gold-300'}`}
+              >
+                {notifOn ? '🔔 Ενεργές' : '🔕 Ενεργοποίηση'}
+              </button>
+            </section>
+          )}
 
           <section className="rounded-3xl border border-gold-500/25 bg-gradient-to-br from-charcoal to-obsidian p-6 space-y-4">
             <div className="flex items-start justify-between gap-4">
