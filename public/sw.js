@@ -1,4 +1,4 @@
-const CACHE_NAME = 'psifiakos-dafnos-v15';
+const CACHE_NAME = 'psifiakos-dafnos-v16';
 const CORE_ASSETS = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './qr-psifiakos-dafnos.png'];
 
 self.addEventListener('install', (event) => {
@@ -53,6 +53,37 @@ self.addEventListener('fetch', (event) => {
         }
         return response;
       });
+    })
+  );
+});
+
+// ---- Ειδοποιήσεις push (FCM, data-only) ----
+self.addEventListener('push', (event) => {
+  let d = {};
+  try {
+    const p = event.data ? event.data.json() : {};
+    d = p.data || p.notification || p || {};
+  } catch (e) {}
+  const title = d.title || '📢 Νέα ανακοίνωση';
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body: d.body || 'Δείτε τη νέα ανακοίνωση του Συλλόγου.',
+      icon: './icons/icon-192.png',
+      badge: './icons/icon-192.png',
+      data: { url: d.url || './' },
+    })
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const target = new URL((event.notification.data && event.notification.data.url) || './', self.registration.scope).href;
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+      for (const c of list) {
+        if ('focus' in c) return c.focus();
+      }
+      return self.clients.openWindow(target);
     })
   );
 });
