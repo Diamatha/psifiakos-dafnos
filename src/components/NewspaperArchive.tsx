@@ -53,29 +53,28 @@ export const NewspaperArchive: React.FC<NewspaperArchiveProps> = ({ lang }) => {
   return (
     <div className="space-y-6 pb-6">
       {/* Header */}
-      <div className="rounded-3xl border border-gold-500/30 bg-gradient-to-br from-charcoal to-obsidian p-6">
+      <div className="rounded-3xl border border-gold-500/30 bg-gradient-to-br from-charcoal to-obsidian p-5 sm:p-6">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div>
-            <div className="text-xs font-bold uppercase tracking-[0.2em] text-gold-400">
-              {lang === 'el' ? 'Ψηφιακή Βιβλιοθήκη Τύπου' : 'Digital Press Archive'}
+          <div className="text-center sm:text-left">
+            <div className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.18em] text-gold-400">
+              Ψηφιακή Βιβλιοθήκη Τύπου
             </div>
-            <h1 className="font-heritage text-3xl sm:text-4xl font-bold text-white mt-1">
-              {lang === 'el' ? 'Εφημερίδα «Ο Δάφνος»' : 'Newspaper "O Dafnos"'}
+            <h1 className="font-heritage text-[1.6rem] sm:text-3xl lg:text-4xl font-bold text-white leading-tight mt-1.5">
+              Εφημερίδα «Ο{'\u00A0'}Δάφνος»
             </h1>
-            <p className="text-sm text-parchment/75 mt-1 max-w-2xl">
-              {lang === 'el'
-                ? 'Όλα τα 56 ψηφιοποιημένα φύλλα (Τεύχη 40 έως 95) της εφημερίδας της Ένωσης Δαφναίων Δωρίδας, με άμεση ανάγνωση και λήψη PDF.'
-                : 'All 56 digitized issues (Issues 40 to 95) of the Association newspaper, with instant in-app PDF reading and download.'}
+            <p className="text-sm text-parchment/75 mt-2 max-w-2xl leading-relaxed">
+              Όλα τα 56 ψηφιοποιημένα φύλλα (Τεύχη 40 έως 95) της εφημερίδας της Ένωσης Δαφναίων
+              Δωρίδας, με άμεση ανάγνωση και λήψη PDF.
             </p>
           </div>
           <a
             href={NEWSPAPER_FOLDER_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="shrink-0 inline-flex items-center gap-2 rounded-xl border border-gold-500/40 bg-gold-500/15 hover:bg-gold-500/25 px-4 py-2.5 text-xs font-bold text-gold-300 transition-colors"
+            className="shrink-0 w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-gold-500/40 bg-gold-500/15 hover:bg-gold-500/25 px-4 py-2.5 text-xs font-bold text-gold-300 transition-colors"
           >
             <FolderOpen className="w-4 h-4" />
-            {lang === 'el' ? 'Πλήρης Φάκελος Αρχείου' : 'Full Archive Folder'}
+            Πλήρης Φάκελος Αρχείου
           </a>
         </div>
 

@@ -44,11 +44,11 @@ export const AssociationHub: React.FC<AssociationHubProps> = ({
           className="w-24 h-24 rounded-full ring-2 ring-gold-500/60 bg-obsidian p-1 shrink-0"
         />
         <div className="text-center sm:text-left">
-          <div className="text-xs font-bold uppercase tracking-[0.2em] text-gold-400">
-            {lang === 'el' ? 'Ιστορικός Σύλλογος από το 1935' : 'Cultural Association since 1935'}
+          <div className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.18em] text-gold-400">
+            Ιστορικός Σύλλογος από το 1935
           </div>
-          <h1 className="font-heritage text-3xl sm:text-4xl font-bold text-white mt-1">
-            {lang === 'el' ? 'Ένωση Δαφναίων Δωρίδας 1935' : 'Association of Dafnaioi of Dorida 1935'}
+          <h1 className="font-heritage text-[1.65rem] sm:text-3xl lg:text-4xl font-bold text-white leading-[1.15] mt-1.5">
+            Ένωση Δαφναίων Δωρίδας 1935
           </h1>
           <p className="mt-2 text-sm text-parchment/75 max-w-2xl leading-relaxed">
             {lang === 'el'

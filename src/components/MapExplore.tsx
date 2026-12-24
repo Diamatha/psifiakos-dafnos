@@ -89,8 +89,9 @@ export const MapExplore: React.FC<MapExploreProps> = ({ lang, onToast }) => {
     const map = L.map(mapContainerRef.current, {
       center: [VILLAGE_CENTER.lat, VILLAGE_CENTER.lng],
       zoom: 15,
-      zoomControl: true,
+      zoomControl: false,
     });
+    L.control.zoom({ position: 'bottomleft' }).addTo(map);
     const initialTile = L.tileLayer(TILE_LAYERS.satellite.url, {
       attribution: TILE_LAYERS.satellite.attribution,
       maxZoom: 19,
@@ -184,38 +185,37 @@ export const MapExplore: React.FC<MapExploreProps> = ({ lang, onToast }) => {
   return (
     <div className="space-y-6 pb-6">
       {/* Header */}
-      <div className="rounded-3xl border border-gold-500/30 bg-gradient-to-br from-charcoal to-obsidian p-6">
+      <div className="rounded-3xl border border-gold-500/30 bg-gradient-to-br from-charcoal to-obsidian p-5 sm:p-6">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div>
-            <div className="text-xs font-bold uppercase tracking-[0.2em] text-gold-400">
-              {lang === 'el' ? 'Ψηφιακός Ξεναγός' : 'Interactive Village Guide'}
+          <div className="text-center sm:text-left">
+            <div className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.18em] text-gold-400">
+              Ψηφιακός Ξεναγός
             </div>
-            <h1 className="font-heritage text-3xl sm:text-4xl font-bold text-white mt-1">
-              {lang === 'el' ? 'Ανακαλύψτε τον Δάφνο' : 'Explore Dafnos Doridas'}
+            <h1 className="font-heritage text-[1.6rem] sm:text-3xl lg:text-4xl font-bold text-white leading-tight mt-1.5">
+              Ανακαλύψτε τον{'\u00A0'}Δάφνο
             </h1>
-            <p className="text-sm text-parchment/75 mt-1">
-              {lang === 'el'
-                ? `${MAP_POIS.length} σημεία στον δορυφορικό χάρτη με συντεταγμένες GPS, ιστορία, φωτογραφίες και οδηγίες πλοήγησης.`
-                : `${MAP_POIS.length} landmarks on the satellite map with GPS coordinates, history, photography, and turn-by-turn directions.`}
+            <p className="text-sm text-parchment/75 mt-2 leading-relaxed">
+              {MAP_POIS.length} σημεία στον δορυφορικό χάρτη με συντεταγμένες GPS, ιστορία,
+              φωτογραφίες και οδηγίες πλοήγησης.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={handleLocateMe}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-gold-500/40 bg-gold-500/15 hover:bg-gold-500/25 px-3.5 py-2 text-xs font-bold text-gold-300 transition-colors"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-gold-500/40 bg-gold-500/15 hover:bg-gold-500/25 px-3 py-2.5 sm:py-2 text-xs font-bold text-gold-300 transition-colors"
             >
-              <LocateFixed className="w-4 h-4" />
-              {lang === 'el' ? 'Απόσταση από εμένα' : 'Distance from me'}
+              <LocateFixed className="w-4 h-4 shrink-0" />
+              <span className="truncate">Απόσταση</span>
             </button>
             <button
               type="button"
               onClick={() => mapRef.current?.flyTo([VILLAGE_CENTER.lat, VILLAGE_CENTER.lng], 15, { duration: 0.5 })}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 px-3.5 py-2 text-xs font-semibold text-parchment transition-colors"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 px-3 py-2.5 sm:py-2 text-xs font-semibold text-parchment transition-colors"
             >
-              <Compass className="w-4 h-4 text-gold-400" />
-              {lang === 'el' ? 'Κέντρο Χωριού' : 'Village Center'}
+              <Compass className="w-4 h-4 text-gold-400 shrink-0" />
+              <span className="truncate">Κέντρο Χωριού</span>
             </button>
           </div>
         </div>

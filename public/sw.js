@@ -1,4 +1,4 @@
-const CACHE_NAME = 'psifiakos-dafnos-v12';
+const CACHE_NAME = 'psifiakos-dafnos-v13';
 const CORE_ASSETS = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './qr-psifiakos-dafnos.png'];
 
 self.addEventListener('install', (event) => {

@@ -68,12 +68,14 @@ export const HeritageArchive: React.FC<HeritageArchiveProps> = ({
     <div className="space-y-6 pb-6">
       {/* Sub-tab Switcher */}
       <div className="rounded-3xl border border-gold-500/30 bg-gradient-to-br from-charcoal to-obsidian p-5 sm:p-6">
-        <div className="text-xs font-bold uppercase tracking-[0.2em] text-gold-400">
-          {lang === 'el' ? 'Ψηφιακή Μνήμη του Δάφνου' : 'Digital Memory of Dafnos'}
+        <div className="text-center sm:text-left">
+          <div className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.18em] text-gold-400">
+            Ψηφιακή Μνήμη του Δάφνου
+          </div>
+          <h1 className="font-heritage text-[1.55rem] sm:text-3xl lg:text-4xl font-bold text-white leading-tight mt-1.5">
+            Ιστορία, Φωτοθήκη &amp; Βίντεο
+          </h1>
         </div>
-        <h1 className="font-heritage text-3xl sm:text-4xl font-bold text-white mt-1">
-          {lang === 'el' ? 'Ιστορία, Φωτοθήκη & Βίντεο' : 'History, Photos & Videos'}
-        </h1>
 
         <div className="mt-5 grid grid-cols-3 gap-1.5 sm:gap-2 p-1.5 rounded-2xl bg-obsidian border border-white/10">
           <button
