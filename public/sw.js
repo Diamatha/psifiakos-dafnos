@@ -1,4 +1,4 @@
-const CACHE_NAME = 'psifiakos-dafnos-v20';
+const CACHE_NAME = 'psifiakos-dafnos-v21';
 const CORE_ASSETS = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './qr-psifiakos-dafnos.png'];
 
 self.addEventListener('install', (event) => {
@@ -57,20 +57,22 @@ self.addEventListener('fetch', (event) => {
   );
 });
 
-// ---- Ειδοποιήσεις push (FCM, data-only) ----
+// ---- Ειδοποιήσεις Web Push (υποστηρίζει Declarative Web Push & κλασικό JSON) ----
 self.addEventListener('push', (event) => {
   let d = {};
   try {
     const p = event.data ? event.data.json() : {};
-    d = p.data || p.notification || p || {};
+    d = p.notification || p.data || p || {};
   } catch (e) {}
   const title = d.title || '📢 Νέα ανακοίνωση';
+  const iconUrl = new URL('./icons/icon-192.png', self.registration.scope).href;
+  const navUrl = d.navigate || d.url || self.registration.scope;
   event.waitUntil(
     self.registration.showNotification(title, {
       body: d.body || 'Δείτε τη νέα ανακοίνωση του Συλλόγου.',
-      icon: './icons/icon-192.png',
-      badge: './icons/icon-192.png',
-      data: { url: d.url || './' },
+      icon: iconUrl,
+      badge: iconUrl,
+      data: { url: navUrl },
     })
   );
 });

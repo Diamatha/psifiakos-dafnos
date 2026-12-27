@@ -3,15 +3,22 @@ on:
   schedule:
     - cron: '*/15 * * * *'
   workflow_dispatch:
+    inputs:
+      test_message:
+        description: 'Προαιρετικό δοκιμαστικό μήνυμα (αφήστε κενό για κανονικό έλεγχο blog)'
+        required: false
+        default: ''
 jobs:
   notify:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 22 }
+        with: { node-version: 24 }
       - run: npm install --prefix push --no-audit --no-fund
       - run: node send.mjs
         working-directory: push
         env:
           FIREBASE_SA_KEY: ${{ secrets.FIREBASE_SA_KEY }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          TEST_MESSAGE: ${{ inputs.test_message }}

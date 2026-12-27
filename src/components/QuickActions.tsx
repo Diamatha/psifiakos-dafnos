@@ -11,7 +11,9 @@ interface QuickActionsProps {
 export const QuickActions: React.FC<QuickActionsProps> = ({ isStandalone, onOpenQrModal, onToast }) => {
   const bridge = (window as any).AndroidBridge;
   const hasNative = !!bridge && typeof bridge.setNotifications === 'function';
-  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+  const isIOS =
+    /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const iosNeedsInstall = !hasNative && isIOS && !isStandalone;
   const webPush = !hasNative && pushSupportedBasic();
   const showNotif = hasNative || webPush || iosNeedsInstall;
@@ -30,7 +32,7 @@ export const QuickActions: React.FC<QuickActionsProps> = ({ isStandalone, onOpen
       return;
     }
     if (on) {
-      disablePush();
+      await disablePush();
       setOn(false);
       onToast('Οι ειδοποιήσεις απενεργοποιήθηκαν');
       return;

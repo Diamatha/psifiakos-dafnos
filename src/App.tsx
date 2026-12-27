@@ -33,6 +33,7 @@ import {
   trackApkDevice,
   trackApkDownload,
 } from './utils/apkStats';
+import { syncPushSubscription } from './utils/push';
 
 const APP_PUBLIC_URL = 'https://diamatha.github.io/psifiakos-dafnos/';
 const APK_DOWNLOAD_URL = './download/PsifiakosDafnos.apk';
@@ -79,6 +80,8 @@ export default function App() {
     if (detectedApkVer) {
       setApkVersion(detectedApkVer);
       trackApkDevice(detectedApkVer);
+    } else {
+      syncPushSubscription();
     }
   }, []);
 
