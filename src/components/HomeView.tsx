@@ -160,22 +160,22 @@ export const HomeView: React.FC<HomeViewProps> = ({
         <div className="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/80 to-obsidian/45" />
 
         <div className="relative z-10 p-5 sm:p-8 lg:p-10">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div className="flex flex-col items-center text-center sm:flex-row sm:items-center sm:text-left gap-3.5 sm:gap-5">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div className="flex flex-col items-center text-center lg:flex-row lg:items-center lg:text-left gap-3.5 lg:gap-5">
               <img
                 src={crestImg}
                 alt="Ένωση Δαφναίων Δωρίδας 1935"
                 className="w-20 h-20 sm:w-24 sm:h-24 shrink-0 rounded-full ring-2 ring-gold-500/60 shadow-xl bg-obsidian/70 p-1"
               />
               <div className="min-w-0">
-                <div className="inline-flex items-center justify-center sm:justify-start gap-1.5 text-[11px] sm:text-xs font-bold uppercase tracking-[0.18em] text-gold-400 mb-1.5">
+                <div className="inline-flex items-center justify-center lg:justify-start gap-1.5 text-[11px] sm:text-xs font-bold uppercase tracking-[0.18em] text-gold-400 mb-1.5">
                   <Sparkles className="w-3.5 h-3.5 shrink-0" />
                   <span>Ψηφιακός Δάφνος · Από το 1935</span>
                 </div>
                 <h1 className="font-heritage text-[1.7rem] sm:text-4xl lg:text-5xl font-bold text-white leading-[1.15]">
                   Ένωση Δαφναίων Δωρίδας 1935
                 </h1>
-                <p className="mt-2.5 text-sm sm:text-base text-parchment/80 max-w-2xl leading-relaxed">
+                <p className="mt-2.5 text-sm sm:text-base text-parchment/80 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
                   Η ιστορία, ο χάρτης, οι εφημερίδες, οι φωτογραφίες και τα νέα του Δάφνου (πρώην
                   Βοστινίτσα) στα 1.050 μ. των Βαρδουσίων — πάντα στο κινητό σου.
                 </p>
@@ -183,7 +183,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             </div>
 
             {/* Live Weather Pill */}
-            <div className="shrink-0 rounded-2xl border border-gold-500/30 bg-obsidian/75 backdrop-blur-md p-4 min-w-[230px]">
+            <div className="shrink-0 w-full max-w-md mx-auto lg:mx-0 lg:w-auto rounded-2xl border border-gold-500/30 bg-obsidian/75 backdrop-blur-md p-4 lg:min-w-[235px]">
               <div className="flex items-center justify-between gap-3">
                 <div>
                   <div className="text-[11px] font-bold uppercase tracking-wider text-gold-400">
@@ -311,18 +311,18 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
       {/* Latest Announcements (Live Blogger Sync + Integrated Calendar Reminders) */}
       <section className="space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-          <div>
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
+          <div className="text-center lg:text-left">
             <h2 className="font-heritage text-2xl sm:text-3xl font-bold text-white">
               Ανακοινώσεις & Νέα
             </h2>
-            <p className="text-sm text-parchment/65 mt-0.5">
+            <p className="text-sm text-parchment/65 mt-0.5 max-w-2xl mx-auto lg:mx-0">
               Ενημερώνονται αυτόματα από το επίσημο ιστολόγιο της Ένωσης, με προσθήκη εκδηλώσεων στο
               ημερολόγιο.
             </p>
           </div>
 
-          <div className="relative w-full sm:w-64">
+          <div className="relative w-full max-w-md mx-auto lg:mx-0 lg:w-64">
             <Search className="w-4 h-4 text-parchment/50 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="search"

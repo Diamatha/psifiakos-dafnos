@@ -186,21 +186,21 @@ export const MapExplore: React.FC<MapExploreProps> = ({ lang, onToast }) => {
     <div className="space-y-6 pb-6">
       {/* Header */}
       <div className="rounded-3xl border border-gold-500/30 bg-gradient-to-br from-charcoal to-obsidian p-5 sm:p-6">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div className="text-center sm:text-left">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+          <div className="text-center lg:text-left">
             <div className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.18em] text-gold-400">
               Ψηφιακός Ξεναγός
             </div>
             <h1 className="font-heritage text-[1.6rem] sm:text-3xl lg:text-4xl font-bold text-white leading-tight mt-1.5">
               Ανακαλύψτε τον{'\u00A0'}Δάφνο
             </h1>
-            <p className="text-sm text-parchment/75 mt-2 leading-relaxed">
+            <p className="text-sm text-parchment/75 mt-2 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
               {MAP_POIS.length} σημεία στον δορυφορικό χάρτη με συντεταγμένες GPS, ιστορία,
               φωτογραφίες και οδηγίες πλοήγησης.
             </p>
           </div>
 
-          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 shrink-0">
+          <div className="grid grid-cols-2 lg:flex lg:flex-wrap items-center gap-2 shrink-0 w-full max-w-md mx-auto lg:mx-0 lg:w-auto">
             <button
               type="button"
               onClick={handleLocateMe}
@@ -292,7 +292,7 @@ export const MapExplore: React.FC<MapExploreProps> = ({ lang, onToast }) => {
 
       {/* Landmarks Card Grid */}
       <div className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-col lg:flex-row items-center justify-between gap-2 text-center lg:text-left">
           <h2 className="font-heritage text-2xl font-bold text-white">
             {lang === 'el'
               ? `Σημεία ενδιαφέροντος (${cardListPois.length})`

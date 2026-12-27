@@ -64,15 +64,15 @@ export const NewspaperArchive: React.FC<NewspaperArchiveProps> = ({
     <div className="space-y-6 pb-6">
       {/* Header */}
       <div className="rounded-3xl border border-gold-500/30 bg-gradient-to-br from-charcoal to-obsidian p-5 sm:p-6">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div className="text-center sm:text-left">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+          <div className="text-center lg:text-left">
             <div className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.18em] text-gold-400">
               Ψηφιακή Βιβλιοθήκη Τύπου
             </div>
             <h1 className="font-heritage text-[1.6rem] sm:text-3xl lg:text-4xl font-bold text-white leading-tight mt-1.5">
               Εφημερίδα «Ο{'\u00A0'}Δάφνος»
             </h1>
-            <p className="text-sm text-parchment/75 mt-2 max-w-2xl leading-relaxed">
+            <p className="text-sm text-parchment/75 mt-2 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
               Όλα τα {issues.length} ψηφιοποιημένα φύλλα (Τεύχη {minNum} έως {maxNum}) της εφημερίδας της Ένωσης Δαφναίων
               Δωρίδας, με άμεση ανάγνωση και λήψη PDF.
             </p>
@@ -81,7 +81,7 @@ export const NewspaperArchive: React.FC<NewspaperArchiveProps> = ({
             href={NEWSPAPER_FOLDER_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="shrink-0 w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-gold-500/40 bg-gold-500/15 hover:bg-gold-500/25 px-4 py-2.5 text-xs font-bold text-gold-300 transition-colors"
+            className="shrink-0 w-full max-w-xs mx-auto lg:mx-0 lg:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-gold-500/40 bg-gold-500/15 hover:bg-gold-500/25 px-4 py-2.5 text-xs font-bold text-gold-300 transition-colors"
           >
             <FolderOpen className="w-4 h-4" />
             Πλήρης Φάκελος Αρχείου

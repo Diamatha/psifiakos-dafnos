@@ -38,25 +38,25 @@ export const AssociationHub: React.FC<AssociationHubProps> = ({
   return (
     <div className="space-y-8 pb-6">
       {/* Identity Card */}
-      <section className="rounded-3xl border border-gold-500/30 bg-gradient-to-br from-charcoal to-obsidian p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-6">
+      <section className="rounded-3xl border border-gold-500/30 bg-gradient-to-br from-charcoal to-obsidian p-6 sm:p-8 flex flex-col lg:flex-row items-center gap-6">
         <img
           src={crestImg}
           alt="Ένωση Δαφναίων Δωρίδας 1935"
           className="w-24 h-24 rounded-full ring-2 ring-gold-500/60 bg-obsidian p-1 shrink-0"
         />
-        <div className="text-center sm:text-left">
+        <div className="text-center lg:text-left">
           <div className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.18em] text-gold-400">
             Ιστορικός Σύλλογος από το 1935
           </div>
           <h1 className="font-heritage text-[1.65rem] sm:text-3xl lg:text-4xl font-bold text-white leading-[1.15] mt-1.5">
             Ένωση Δαφναίων Δωρίδας 1935
           </h1>
-          <p className="mt-2 text-sm text-parchment/75 max-w-2xl leading-relaxed">
+          <p className="mt-2 text-sm text-parchment/75 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
             {lang === 'el'
               ? 'Ενώνουμε τους Δαφναίους της Ελλάδας και του εξωτερικού, διαφυλάσσουμε την ιστορία, τις παραδόσεις και την ψηφιακή μνήμη του χωριού μας.'
               : 'Connecting Dafnaioi in Greece and abroad while preserving the history, traditions, and digital heritage of our village.'}
           </p>
-          <div className="mt-4 flex flex-wrap justify-center sm:justify-start gap-2.5">
+          <div className="mt-4 flex flex-wrap justify-center lg:justify-start gap-2.5">
             <a
               href={BLOG_URL}
               target="_blank"
@@ -79,8 +79,8 @@ export const AssociationHub: React.FC<AssociationHubProps> = ({
 
       {/* Board of Directors */}
       <section className="space-y-4">
-        <div className="flex items-center gap-2.5">
-          <Users className="w-5 h-5 text-gold-400" />
+        <div className="flex items-center justify-center lg:justify-start gap-2.5 text-center lg:text-left">
+          <Users className="w-5 h-5 text-gold-400 shrink-0" />
           <h2 className="font-heritage text-2xl sm:text-3xl font-bold text-white">
             {lang === 'el' ? 'Διοικητικό Συμβούλιο (7 Μέλη)' : 'Board of Directors (7 Members)'}
           </h2>
