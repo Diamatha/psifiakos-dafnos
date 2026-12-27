@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import crestImg from '../assets/crest.png';
 import qrImg from '../assets/qr-psifiakos-dafnos.png';
+import { trackApkDownload } from '../utils/apkStats';
 import {
   BLOG_URL,
   BOARD_MEMBERS,
@@ -295,6 +296,7 @@ export const AssociationHub: React.FC<AssociationHubProps> = ({
                   <a
                     href="./download/PsifiakosDafnos.apk"
                     download="PsifiakosDafnos.apk"
+                    onClick={() => trackApkDownload('association_hub')}
                     className="inline-flex items-center gap-1.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-obsidian font-extrabold text-xs px-4 py-2.5 transition-colors"
                   >
                     <Download className="w-3.5 h-3.5" />

@@ -140,7 +140,7 @@ export const NewspaperArchive: React.FC<NewspaperArchiveProps> = ({
           <div
             key={issue.num}
             className={`rounded-2xl border p-4 flex flex-col justify-between gap-4 transition-all ${
-              issue.num === 95
+              issue.num === maxNum
                 ? 'border-gold-400/60 bg-gradient-to-br from-gold-500/15 via-charcoal to-charcoal shadow-xl'
                 : 'border-white/10 bg-charcoal hover:border-gold-500/40'
             }`}
@@ -151,7 +151,7 @@ export const NewspaperArchive: React.FC<NewspaperArchiveProps> = ({
                 <span className="text-xs font-extrabold text-white">#{issue.num}</span>
               </div>
               <div className="min-w-0">
-                {issue.num === 95 && (
+                {issue.num === maxNum && (
                   <span className="inline-block rounded-full bg-gold-500 text-obsidian text-[10px] font-extrabold uppercase px-2 py-0.5 mb-1">
                     {lang === 'el' ? 'Νέο Τεύχος' : 'Latest Issue'}
                   </span>
