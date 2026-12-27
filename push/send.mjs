@@ -1,6 +1,6 @@
 // Ελέγχει το feed του blog και στέλνει πρότυπες / Declarative Web Push ειδοποιήσεις στις εγγεγραμμένες συσκευές.
 import admin from 'firebase-admin';
-import webpush from 'web-push';
+import * as webpush from 'web-push';
 
 const FEED = 'https://enosidafnou.blogspot.com/feeds/posts/default?alt=json&max-results=1';
 const SITE = 'https://diamatha.github.io/psifiakos-dafnos/';
