@@ -89,22 +89,31 @@ export const AssociationHub: React.FC<AssociationHubProps> = ({
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-          {BOARD_MEMBERS.map((m, idx) => (
-            <div
-              key={m.name}
-              className={`rounded-2xl border p-4 ${
-                idx === 0
-                  ? 'border-gold-400/50 bg-gradient-to-br from-gold-500/15 to-charcoal'
-                  : 'border-white/10 bg-charcoal'
-              }`}
-            >
+        <div className="space-y-3.5">
+          {BOARD_MEMBERS[0] && (
+            <div className="max-w-md mx-auto rounded-2xl border border-gold-400/55 bg-gradient-to-br from-gold-500/15 to-charcoal p-4 text-center shadow-lg">
               <div className="text-[11px] font-bold uppercase tracking-wider text-gold-400">
-                {lang === 'el' ? m.role : m.roleEn}
+                {lang === 'el' ? BOARD_MEMBERS[0].role : BOARD_MEMBERS[0].roleEn}
               </div>
-              <div className="font-bold text-base text-white mt-1">{m.name}</div>
+              <div className="font-bold text-base sm:text-lg text-white mt-1">
+                {BOARD_MEMBERS[0].name}
+              </div>
             </div>
-          ))}
+          )}
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            {BOARD_MEMBERS.slice(1).map((m) => (
+              <div
+                key={m.name}
+                className="rounded-2xl border border-white/10 bg-charcoal p-4 text-center sm:text-left"
+              >
+                <div className="text-[11px] font-bold uppercase tracking-wider text-gold-400">
+                  {lang === 'el' ? m.role : m.roleEn}
+                </div>
+                <div className="font-bold text-base text-white mt-1">{m.name}</div>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
