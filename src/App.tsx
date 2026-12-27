@@ -18,10 +18,11 @@ import { MapExplore } from './components/MapExplore';
 import { NewspaperArchive } from './components/NewspaperArchive';
 import { HeritageArchive } from './components/HeritageArchive';
 import { AssociationHub } from './components/AssociationHub';
-import { BlogPost, FALLBACK_POSTS } from './data/villageData';
+import { BlogPost, FALLBACK_POSTS, NEWSPAPER_ISSUES, NewspaperIssue } from './data/villageData';
 import {
   fetchDafnosWeather,
   fetchLiveBloggerPosts,
+  fetchLiveNewspaperIssues,
   LiveWeather,
   shareContent,
 } from './utils/liveData';
@@ -38,6 +39,7 @@ export default function App() {
   const [tab, setTab] = useState<TabKey>('home');
   const [archiveSubTab, setArchiveSubTab] = useState<'history' | 'photos' | 'videos'>('history');
   const [posts, setPosts] = useState<BlogPost[]>(FALLBACK_POSTS);
+  const [issues, setIssues] = useState<NewspaperIssue[]>(NEWSPAPER_ISSUES);
   const [isLiveSynced, setIsLiveSynced] = useState(false);
   const [weather, setWeather] = useState<LiveWeather | null>(null);
   const [toast, setToast] = useState<string | null>(null);
@@ -67,15 +69,48 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    fetchLiveBloggerPosts().then((live) => {
-      if (live.length > 0 && live !== FALLBACK_POSTS) {
-        setPosts(live);
-        setIsLiveSynced(true);
-      }
-    });
-    fetchDafnosWeather().then((w) => {
-      if (w) setWeather(w);
-    });
+    let lastRefresh = 0;
+    const refreshLiveData = (force = false) => {
+      const now = Date.now();
+      if (!force && now - lastRefresh < 3 * 60 * 1000) return;
+      lastRefresh = now;
+
+      fetchLiveBloggerPosts().then((live) => {
+        if (live.length > 0 && live !== FALLBACK_POSTS) {
+          setPosts(live);
+          setIsLiveSynced(true);
+        }
+      });
+      fetchDafnosWeather().then((w) => {
+        if (w) setWeather(w);
+      });
+      fetchLiveNewspaperIssues().then((liveIssues) => {
+        if (liveIssues.length > 0) {
+          setIssues(liveIssues);
+        }
+      });
+    };
+
+    refreshLiveData(true);
+
+    const onVisible = () => {
+      if (!document.hidden) refreshLiveData(false);
+    };
+    const onOnline = () => refreshLiveData(true);
+
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('focus', onVisible);
+    window.addEventListener('online', onOnline);
+    const interval = window.setInterval(() => {
+      if (!document.hidden) refreshLiveData(false);
+    }, 15 * 60 * 1000);
+
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('focus', onVisible);
+      window.removeEventListener('online', onOnline);
+      window.clearInterval(interval);
+    };
   }, []);
 
   useEffect(() => {
@@ -225,10 +260,11 @@ export default function App() {
             onToast={showToast}
             isStandalone={isStandalone}
             onOpenQrModal={() => setShowQrModal(true)}
+            issuesCount={issues.length}
           />
         )}
         {tab === 'map' && <MapExplore lang="el" onToast={showToast} />}
-        {tab === 'newspaper' && <NewspaperArchive lang="el" />}
+        {tab === 'newspaper' && <NewspaperArchive lang="el" issues={issues} />}
         {tab === 'archive' && <HeritageArchive lang="el" initialSubTab={archiveSubTab} />}
         {tab === 'association' && (
           <AssociationHub

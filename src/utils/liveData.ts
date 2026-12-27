@@ -1,4 +1,12 @@
-import { BLOG_URL, BlogPost, FALLBACK_POSTS, VILLAGE_CENTER } from '../data/villageData';
+import {
+  BLOG_URL,
+  BlogPost,
+  FALLBACK_POSTS,
+  NEWSPAPER_ARCHIVE_SCRIPT_URL,
+  NEWSPAPER_ISSUES,
+  NewspaperIssue,
+  VILLAGE_CENTER,
+} from '../data/villageData';
 
 export interface LiveWeather {
   temp: number;
@@ -27,7 +35,7 @@ const GREEK_DAYS = ['Κυρ', 'Δευ', 'Τρί', 'Τετ', 'Πέμ', 'Παρ', 
 export async function fetchDafnosWeather(): Promise<LiveWeather | null> {
   try {
     const url = `https://api.open-meteo.com/v1/forecast?latitude=${VILLAGE_CENTER.lat}&longitude=${VILLAGE_CENTER.lng}&current=temperature_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=Europe%2FAthens&forecast_days=5`;
-    const res = await fetch(url);
+    const res = await fetch(url, { cache: 'no-store' });
     if (!res.ok) return null;
     const data = await res.json();
     const cur = data.current;
@@ -229,6 +237,44 @@ export function fetchLiveBloggerPosts(): Promise<BlogPost[]> {
     };
     document.body.appendChild(script);
   });
+}
+
+/**
+ * Live sync of newspaper archive directly from the association's Google Drive Apps Script.
+ * Falls back to NEWSPAPER_ISSUES if offline or unreachable.
+ */
+export async function fetchLiveNewspaperIssues(): Promise<NewspaperIssue[]> {
+  try {
+    const res = await fetch(NEWSPAPER_ARCHIVE_SCRIPT_URL, { cache: 'no-store' });
+    if (!res.ok) return NEWSPAPER_ISSUES;
+    const data = await res.json();
+    const items = Array.isArray(data?.items) ? data.items : [];
+    if (!items.length) return NEWSPAPER_ISSUES;
+
+    const byId = new Map<string, NewspaperIssue>();
+    for (const seed of NEWSPAPER_ISSUES) {
+      byId.set(seed.driveId, seed);
+    }
+
+    for (const item of items) {
+      const driveId = String(item?.id || '').trim();
+      const num = Number(item?.issue);
+      if (!driveId || !Number.isFinite(num) || num <= 0) continue;
+      const existing = byId.get(driveId);
+      const years = Array.isArray(item?.years) && item.years.length ? item.years.join('-') : existing?.year;
+      byId.set(driveId, {
+        num,
+        title: String(item?.title || existing?.title || `Ο Δάφνος · Τεύχος ${num}`),
+        period: String(item?.period || existing?.period || '') || undefined,
+        year: years,
+        driveId,
+      });
+    }
+
+    return Array.from(byId.values()).sort((a, b) => b.num - a.num);
+  } catch {
+    return NEWSPAPER_ISSUES;
+  }
 }
 
 export function distanceKm(lat1: number, lon1: number, lat2: number, lon2: number): number {

@@ -44,6 +44,7 @@ interface HomeViewProps {
   onToast: (msg: string) => void;
   isStandalone?: boolean;
   onOpenQrModal: () => void;
+  issuesCount?: number;
 }
 
 function getTodayIso(): string {
@@ -59,6 +60,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
   onToast,
   isStandalone = false,
   onOpenQrModal,
+  issuesCount,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedPost, setSelectedPost] = useState<BlogPost | null>(null);
@@ -250,7 +252,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
               </div>
               <div className="font-bold text-sm text-white">Εφημερίδα</div>
               <div className="text-xs text-parchment/65 mt-0.5">
-                {NEWSPAPER_ISSUES.length} τεύχη PDF
+                {issuesCount ?? NEWSPAPER_ISSUES.length} τεύχη PDF
               </div>
             </button>
 

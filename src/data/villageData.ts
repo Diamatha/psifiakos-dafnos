@@ -66,6 +66,7 @@ export interface AnnualEvent {
 export const VILLAGE_CENTER = { lat: 38.639947, lng: 22.099143 };
 export const BLOG_URL = 'https://enosidafnou.blogspot.com';
 export const NEWSPAPER_FOLDER_URL = 'https://drive.google.com/drive/folders/1-o8xzP_xg6NEMTdteTk0rg9-4N3BLvYH';
+export const NEWSPAPER_ARCHIVE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby4lcGmgAr1v9lmcQgL44G5I9JgjwPynAMUwq7_33lXU__tz-napRfQLyFRmGOWxLQ/exec';
 export const PHOTO_ARCHIVE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzXswX6GMlxnhrV0eiFNB_3DMQJhO01qMlfPx4fO-90wnoQ0Kxr4dzAH_Mw-vmOzTMbPw/exec';
 export const CONTACT_FORM_ACTION = 'https://formsubmit.co/enosidafnou@gmail.com';
 export const MAILCHIMP_ACTION = 'https://blogspot.us5.list-manage.com/subscribe/post?u=a053a0d2010667909c1564385&id=5609df0ff2&f_id=00f6bdedf0';
@@ -447,6 +448,7 @@ export const MAP_POIS: PoiItem[] = [
 ];
 
 export const NEWSPAPER_ISSUES: NewspaperIssue[] = [
+  { num: 96, title: 'Ο Δάφνος · Τεύχος 96', driveId: '1Qpc6KtVn1QaJWKGhgzhgEw9zulVf58FI' },
   { num: 95, title: 'Ο Δάφνος · Τεύχος 95', period: 'Νοέμβριος 2025 – Απρίλιος 2026', year: '2025-2026', driveId: '1cXmlH29kmfUrHcWvnpoG5IbJfYSqZRz0' },
   { num: 94, title: 'Ο Δάφνος · Τεύχος 94', driveId: '13cTyy9Sw6tehs14vtN-Z6OxPg4VbjbXn' },
   { num: 93, title: 'Ο Δάφνος · Τεύχος 93', driveId: '1RXrYMMBMFNIBTok1XkBz5sRUqK_KpaOU' },

@@ -17,28 +17,38 @@ import {
 
 interface NewspaperArchiveProps {
   lang: 'el' | 'en';
+  issues?: NewspaperIssue[];
 }
 
-const RANGES = [
-  { id: 'ALL', label: 'Όλα (56)', min: 0, max: 999 },
-  { id: '90-95', label: 'Τεύχη 90–95', min: 90, max: 95 },
-  { id: '80-89', label: 'Τεύχη 80–89', min: 80, max: 89 },
-  { id: '70-79', label: 'Τεύχη 70–79', min: 70, max: 79 },
-  { id: '60-69', label: 'Τεύχη 60–69', min: 60, max: 69 },
-  { id: '50-59', label: 'Τεύχη 50–59', min: 50, max: 59 },
-  { id: '40-49', label: 'Τεύχη 40–49', min: 40, max: 49 },
-];
-
-export const NewspaperArchive: React.FC<NewspaperArchiveProps> = ({ lang }) => {
+export const NewspaperArchive: React.FC<NewspaperArchiveProps> = ({
+  lang,
+  issues = NEWSPAPER_ISSUES,
+}) => {
   const [range, setRange] = useState('ALL');
   const [query, setQuery] = useState('');
   const [asc, setAsc] = useState(false);
   const [previewIssue, setPreviewIssue] = useState<NewspaperIssue | null>(null);
 
+  const { minNum, maxNum, ranges } = useMemo(() => {
+    const nums = issues.map((i) => i.num);
+    const max = nums.length ? Math.max(...nums) : 96;
+    const min = nums.length ? Math.min(...nums) : 40;
+    const r = [
+      { id: 'ALL', label: `Όλα (${issues.length})`, min: 0, max: 9999 },
+      { id: '90+', label: `Τεύχη 90–${max}`, min: 90, max: 9999 },
+      { id: '80-89', label: 'Τεύχη 80–89', min: 80, max: 89 },
+      { id: '70-79', label: 'Τεύχη 70–79', min: 70, max: 79 },
+      { id: '60-69', label: 'Τεύχη 60–69', min: 60, max: 69 },
+      { id: '50-59', label: 'Τεύχη 50–59', min: 50, max: 59 },
+      { id: '40-49', label: 'Τεύχη 40–49', min: 40, max: 49 },
+    ];
+    return { minNum: min, maxNum: max, ranges: r };
+  }, [issues]);
+
   const filtered = useMemo(() => {
-    const r = RANGES.find((x) => x.id === range) || RANGES[0];
+    const r = ranges.find((x) => x.id === range) || ranges[0];
     const q = query.trim().toLowerCase();
-    const list = NEWSPAPER_ISSUES.filter((item) => {
+    const list = issues.filter((item) => {
       const inRange = item.num >= r.min && item.num <= r.max;
       const inQuery =
         !q ||
@@ -48,7 +58,7 @@ export const NewspaperArchive: React.FC<NewspaperArchiveProps> = ({ lang }) => {
       return inRange && inQuery;
     });
     return asc ? [...list].sort((a, b) => a.num - b.num) : [...list].sort((a, b) => b.num - a.num);
-  }, [range, query, asc]);
+  }, [issues, ranges, range, query, asc]);
 
   return (
     <div className="space-y-6 pb-6">
@@ -63,7 +73,7 @@ export const NewspaperArchive: React.FC<NewspaperArchiveProps> = ({ lang }) => {
               Εφημερίδα «Ο{'\u00A0'}Δάφνος»
             </h1>
             <p className="text-sm text-parchment/75 mt-2 max-w-2xl leading-relaxed">
-              Όλα τα 56 ψηφιοποιημένα φύλλα (Τεύχη 40 έως 95) της εφημερίδας της Ένωσης Δαφναίων
+              Όλα τα {issues.length} ψηφιοποιημένα φύλλα (Τεύχη {minNum} έως {maxNum}) της εφημερίδας της Ένωσης Δαφναίων
               Δωρίδας, με άμεση ανάγνωση και λήψη PDF.
             </p>
           </div>
@@ -86,7 +96,7 @@ export const NewspaperArchive: React.FC<NewspaperArchiveProps> = ({ lang }) => {
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder={lang === 'el' ? 'Αναζήτηση αριθμού τεύχους (π.χ. 95, 72)...' : 'Search issue number (e.g. 95)...'}
+              placeholder={lang === 'el' ? `Αναζήτηση αριθμού τεύχους (π.χ. ${maxNum}, 72)...` : `Search issue number (e.g. ${maxNum})...`}
               className="w-full rounded-xl border border-white/15 bg-obsidian pl-9 pr-3 py-2 text-sm text-white placeholder:text-parchment/45 focus:outline-none focus:border-gold-400"
             />
           </div>
@@ -98,16 +108,16 @@ export const NewspaperArchive: React.FC<NewspaperArchiveProps> = ({ lang }) => {
             <ArrowUpDown className="w-4 h-4 text-gold-400" />
             {asc
               ? lang === 'el'
-                ? 'Παλαιότερα πρώτα (40 → 95)'
+                ? `Παλαιότερα πρώτα (${minNum} → ${maxNum})`
                 : 'Oldest first'
               : lang === 'el'
-              ? 'Νεότερα πρώτα (95 → 40)'
+              ? `Νεότερα πρώτα (${maxNum} → ${minNum})`
               : 'Newest first'}
           </button>
         </div>
 
         <div className="mt-3 flex items-center gap-2 overflow-x-auto pb-1">
-          {RANGES.map((r) => (
+          {ranges.map((r) => (
             <button
               key={r.id}
               type="button"
