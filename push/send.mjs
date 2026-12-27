@@ -1,4 +1,5 @@
-// Ελέγχει το feed του blog και στέλνει πρότυπες / Declarative Web Push ειδοποιήσεις στις εγγεγραμμένες συσκευές.
+// Ελέγχει το feed του blog, στέλνει Web Push ειδοποιήσεις και ενημερώνει τα συγκεντρωτικά στατιστικά Δ.Σ.
+import crypto from 'node:crypto';
 import admin from 'firebase-admin';
 import * as webpush from 'web-push';
 
@@ -9,6 +10,59 @@ const VAPID_PUBLIC =
 
 admin.initializeApp({ credential: admin.credential.cert(JSON.parse(process.env.FIREBASE_SA_KEY)) });
 const db = admin.firestore();
+
+async function syncBoardStats() {
+  const pin = (process.env.BOARD_STATS_KEY || '').trim();
+  if (!pin) return;
+  const docId = crypto.createHash('sha256').update(`dafnos-board:${pin}`).digest('hex');
+
+  const [dlSnap, devSnap, pushSnap] = await Promise.all([
+    db.collection('apk_downloads').get(),
+    db.collection('apk_devices').get(),
+    db.collection('webpush_subs').get(),
+  ]);
+
+  const downloadsBySource = {};
+  let lastDownloadAt = '';
+  for (const d of dlSnap.docs) {
+    const data = d.data();
+    const src = String(data.source || 'other');
+    downloadsBySource[src] = (downloadsBySource[src] || 0) + 1;
+    const ts = data.ts?.toDate ? data.ts.toDate().toISOString() : '';
+    if (ts && ts > lastDownloadAt) lastDownloadAt = ts;
+  }
+
+  const devicesByVersion = {};
+  for (const d of devSnap.docs) {
+    const ver = String(d.data().version || '?');
+    devicesByVersion[ver] = (devicesByVersion[ver] || 0) + 1;
+  }
+
+  const pushByPlatform = {};
+  for (const d of pushSnap.docs) {
+    const ep = String(d.data().endpoint || '');
+    const ua = String(d.data().ua || '');
+    let label = 'Άλλο';
+    if (ep.includes('push.apple.com')) label = 'Apple (iPad / iPhone)';
+    else if (ep.includes('fcm.googleapis.com') || /android/i.test(ua)) label = 'Android Chrome';
+    else if (/chrome|firefox|edg/i.test(ua)) label = 'Υπολογιστής';
+    pushByPlatform[label] = (pushByPlatform[label] || 0) + 1;
+  }
+
+  await db.doc(`board_stats/${docId}`).set({
+    totalDownloads: dlSnap.size,
+    downloadsBySourceJson: JSON.stringify(downloadsBySource),
+    lastDownloadAt,
+    activeApkDevices: devSnap.size,
+    devicesByVersionJson: JSON.stringify(devicesByVersion),
+    webPushSubscribers: pushSnap.size,
+    pushByPlatformJson: JSON.stringify(pushByPlatform),
+    updatedAt: new Date().toISOString(),
+  });
+  console.log(`Stats synced: dl=${dlSnap.size}, apkDev=${devSnap.size}, push=${pushSnap.size}`);
+}
+
+await syncBoardStats();
 
 webpush.setVapidDetails('mailto:enosidafnou@gmail.com', VAPID_PUBLIC, process.env.VAPID_PRIVATE_KEY);
 
@@ -30,7 +84,6 @@ if (!bodyText) {
   await stateRef.set({ lastId: id, notifiedAt: admin.firestore.FieldValue.serverTimestamp() });
 }
 
-// 1) Πρότυπο W3C + Declarative Web Push (iOS/iPadOS 18.4+/26/27 & Android Chrome)
 const subsSnap = await db.collection('webpush_subs').get();
 const payload = JSON.stringify({
   web_push: 8030,
@@ -65,33 +118,3 @@ for (const docSnap of subsSnap.docs) {
   }
 }
 console.log(`WebPush σύνολο: επιτυχία ${ok}, αποτυχία ${fail}`);
-
-// 2) Παλαιές FCM εγγραφές (αν υπάρχουν ακόμα πριν ανοίξουν τη v2.9) — πλέον με webpush.notification & fcmOptions
-const legacyTokens = (await db.collection('tokens').get()).docs.map((d) => d.data().token);
-if (legacyTokens.length > 0) {
-  console.log(`Legacy FCM tokens: ${legacyTokens.length}`);
-  for (let i = 0; i < legacyTokens.length; i += 500) {
-    const batch = legacyTokens.slice(i, i + 500);
-    const res = await admin.messaging().sendEachForMulticast({
-      tokens: batch,
-      notification: { title: '📢 Νέα ανακοίνωση', body: bodyText },
-      data: { title: '📢 Νέα ανακοίνωση', body: bodyText, url: SITE },
-      webpush: {
-        headers: { Urgency: 'high', TTL: '86400' },
-        notification: {
-          title: '📢 Νέα ανακοίνωση',
-          body: bodyText,
-          icon: `${SITE}icons/icon-192.png`,
-        },
-        fcmOptions: { link: SITE },
-      },
-    });
-    await Promise.all(res.responses.map((r, j) => {
-      const code = r.error?.code;
-      if (code === 'messaging/registration-token-not-registered' || code === 'messaging/invalid-registration-token') {
-        return db.collection('tokens').doc(batch[j]).delete();
-      }
-    }));
-    console.log(`Legacy FCM: επιτυχία ${res.successCount}, αποτυχία ${res.failureCount}`);
-  }
-}

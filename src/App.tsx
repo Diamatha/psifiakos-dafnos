@@ -18,6 +18,7 @@ import { MapExplore } from './components/MapExplore';
 import { NewspaperArchive } from './components/NewspaperArchive';
 import { HeritageArchive } from './components/HeritageArchive';
 import { AssociationHub } from './components/AssociationHub';
+import { AdminStatsModal } from './components/AdminStatsModal';
 import { BlogPost, FALLBACK_POSTS, NEWSPAPER_ISSUES, NewspaperIssue } from './data/villageData';
 import {
   fetchDafnosWeather,
@@ -54,6 +55,7 @@ export default function App() {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [showInstallModal, setShowInstallModal] = useState(false);
   const [showQrModal, setShowQrModal] = useState(false);
+  const [showAdminStats, setShowAdminStats] = useState(false);
   const [isStandalone, setIsStandalone] = useState(false);
   const [isAndroid, setIsAndroid] = useState(false);
   const [isAndroidBrowser, setIsAndroidBrowser] = useState(false);
@@ -82,6 +84,9 @@ export default function App() {
       trackApkDevice(detectedApkVer);
     } else {
       syncPushSubscription();
+    }
+    if (new URLSearchParams(window.location.search).get('stats') === '1') {
+      setShowAdminStats(true);
     }
   }, []);
 
@@ -321,6 +326,7 @@ export default function App() {
             isStandalone={isStandalone}
             onOpenInstallGuide={() => setShowInstallModal(true)}
             onOpenQrModal={() => setShowQrModal(true)}
+            onOpenAdminStats={() => setShowAdminStats(true)}
           />
         )}
       </main>
@@ -576,6 +582,8 @@ export default function App() {
           </div>
         </div>
       )}
+
+      <AdminStatsModal open={showAdminStats} onClose={() => setShowAdminStats(false)} />
 
       {/* Toast */}
       {toast && (

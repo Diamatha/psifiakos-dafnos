@@ -1,5 +1,6 @@
 import React from 'react';
 import {
+  BarChart3,
   Bell,
   Download,
   ExternalLink,
@@ -26,6 +27,7 @@ interface AssociationHubProps {
   isStandalone?: boolean;
   onOpenInstallGuide: () => void;
   onOpenQrModal: () => void;
+  onOpenAdminStats?: () => void;
 }
 
 export const AssociationHub: React.FC<AssociationHubProps> = ({
@@ -34,6 +36,7 @@ export const AssociationHub: React.FC<AssociationHubProps> = ({
   isStandalone = false,
   onOpenInstallGuide,
   onOpenQrModal,
+  onOpenAdminStats,
 }) => {
   return (
     <div className="space-y-8 pb-6">
@@ -339,7 +342,7 @@ export const AssociationHub: React.FC<AssociationHubProps> = ({
               )}
             </div>
 
-            <div className="pt-3 border-t border-white/10 flex flex-wrap gap-4 text-xs text-parchment/65">
+            <div className="pt-3 border-t border-white/10 flex flex-wrap items-center gap-4 text-xs text-parchment/65">
               <a
                 href={`${BLOG_URL}/p/blog-page_89.html`}
                 target="_blank"
@@ -357,6 +360,16 @@ export const AssociationHub: React.FC<AssociationHubProps> = ({
               >
                 {lang === 'el' ? 'Δήλωση Ιδιοκτησίας' : 'Ownership Notice'}
               </a>
+              {onOpenAdminStats && (
+                <button
+                  type="button"
+                  onClick={onOpenAdminStats}
+                  className="inline-flex items-center gap-1 text-parchment/55 hover:text-gold-300 ml-auto"
+                >
+                  <BarChart3 className="w-3.5 h-3.5" />
+                  Στατιστικά Δ.Σ.
+                </button>
+              )}
             </div>
           </section>
         </div>

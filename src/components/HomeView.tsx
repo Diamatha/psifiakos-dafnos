@@ -1,4 +1,5 @@
 import { QuickActions } from './QuickActions';
+import { SharePostModal } from './SharePostModal';
 import React, { useMemo, useState } from 'react';
 import {
   BookOpen,
@@ -30,7 +31,6 @@ import {
   ExtractedAnnouncementEvent,
   formatGreekDate,
   LiveWeather,
-  shareContent,
 } from '../utils/liveData';
 
 export type TabKey = 'home' | 'map' | 'newspaper' | 'archive' | 'association';
@@ -64,6 +64,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedPost, setSelectedPost] = useState<BlogPost | null>(null);
+  const [sharePost, setSharePost] = useState<BlogPost | null>(null);
   const [showAllPosts, setShowAllPosts] = useState(false);
   const [showCalPicker, setShowCalPicker] = useState(false);
   const [customCalDate, setCustomCalDate] = useState(getTodayIso());
@@ -102,9 +103,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
     }
   };
 
-  const handleSharePost = async (post: BlogPost) => {
-    const result = await shareContent(post.title, post.summary, post.url);
-    onToast(result === 'copied' ? 'Ο σύνδεσμος αντιγράφηκε!' : 'Έτοιμο για κοινοποίηση!');
+  const handleSharePost = (post: BlogPost) => {
+    setSharePost(post);
   };
 
   const handleQuickSaveEvent = (post: BlogPost, ev: ExtractedAnnouncementEvent) => {
@@ -618,14 +618,24 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 </div>
               )}
 
-              <div className="pt-4 border-t border-white/10 flex items-center justify-between gap-3">
-                <button
-                  type="button"
-                  onClick={() => setSelectedPost(null)}
-                  className="rounded-xl bg-gold-500 hover:bg-gold-400 text-obsidian font-bold text-xs sm:text-sm px-5 py-2.5 transition-colors"
-                >
-                  ← Επιστροφή στις ανακοινώσεις
-                </button>
+              <div className="pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-2.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedPost(null)}
+                    className="rounded-xl bg-gold-500 hover:bg-gold-400 text-obsidian font-bold text-xs sm:text-sm px-4 py-2.5 transition-colors"
+                  >
+                    ← Επιστροφή στις ανακοινώσεις
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleSharePost(selectedPost)}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-gold-500/40 bg-gold-500/10 hover:bg-gold-500/20 text-gold-300 font-bold text-xs sm:text-sm px-4 py-2.5 transition-colors"
+                  >
+                    <Share2 className="w-4 h-4" />
+                    Διάδωσε (FB · Messenger · Viber · IG)
+                  </button>
+                </div>
                 <a
                   href={selectedPost.url}
                   target="_blank"
@@ -640,6 +650,13 @@ export const HomeView: React.FC<HomeViewProps> = ({
           </div>
         </div>
       )}
+
+      <SharePostModal
+        post={sharePost}
+        eventInfo={sharePost ? eventByPostId.get(sharePost.id) : undefined}
+        onClose={() => setSharePost(null)}
+        onToast={onToast}
+      />
     </div>
   );
 };

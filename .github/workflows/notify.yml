@@ -21,4 +21,5 @@ jobs:
         env:
           FIREBASE_SA_KEY: ${{ secrets.FIREBASE_SA_KEY }}
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          BOARD_STATS_KEY: ${{ secrets.BOARD_STATS_KEY }}
           TEST_MESSAGE: ${{ inputs.test_message }}
