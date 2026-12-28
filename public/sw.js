@@ -1,4 +1,4 @@
-const CACHE_NAME = 'psifiakos-dafnos-v23';
+const CACHE_NAME = 'psifiakos-dafnos-v24';
 const CORE_ASSETS = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './qr-psifiakos-dafnos.png'];
 
 self.addEventListener('install', (event) => {
@@ -57,7 +57,7 @@ self.addEventListener('fetch', (event) => {
   );
 });
 
-// ---- Ειδοποιήσεις Web Push (υποστηρίζει Declarative Web Push & κλασικό JSON) ----
+// ---- Ειδοποιήσεις Web Push (υποστηρίζει Declarative Web Push & in-app banner) ----
 self.addEventListener('push', (event) => {
   let d = {};
   try {
@@ -65,25 +65,36 @@ self.addEventListener('push', (event) => {
     d = p.notification || p.data || p || {};
   } catch (e) {}
   const title = d.title || '📢 Νέα ανακοίνωση';
+  const body = d.body || 'Δείτε τη νέα ανακοίνωση του Συλλόγου.';
   const iconUrl = new URL('./icons/icon-192.png', self.registration.scope).href;
-  const navUrl = d.navigate || d.url || self.registration.scope;
+  const navUrl = d.navigate || d.url || new URL('./?announcement=latest', self.registration.scope).href;
   event.waitUntil(
-    self.registration.showNotification(title, {
-      body: d.body || 'Δείτε τη νέα ανακοίνωση του Συλλόγου.',
-      icon: iconUrl,
-      badge: iconUrl,
-      data: { url: navUrl },
-    })
+    Promise.all([
+      self.registration.showNotification(title, {
+        body,
+        icon: iconUrl,
+        badge: iconUrl,
+        data: { url: navUrl },
+      }),
+      self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+        for (const c of list) {
+          c.postMessage({ type: 'DAFNOS_PUSH_BANNER', title, body, url: navUrl });
+        }
+      }),
+    ])
   );
 });
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const target = new URL((event.notification.data && event.notification.data.url) || './', self.registration.scope).href;
+  const target = new URL((event.notification.data && event.notification.data.url) || './?announcement=latest', self.registration.scope).href;
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
       for (const c of list) {
-        if ('focus' in c) return c.focus();
+        if ('focus' in c) {
+          c.postMessage({ type: 'DAFNOS_OPEN_LATEST' });
+          return c.focus();
+        }
       }
       return self.clients.openWindow(target);
     })

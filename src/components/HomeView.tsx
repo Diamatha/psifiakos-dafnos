@@ -1,6 +1,6 @@
 import { QuickActions } from './QuickActions';
 import { SharePostModal } from './SharePostModal';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   BookOpen,
   CalendarPlus,
@@ -45,6 +45,7 @@ interface HomeViewProps {
   isStandalone?: boolean;
   onOpenQrModal: () => void;
   issuesCount?: number;
+  openLatestSignal?: number;
 }
 
 function getTodayIso(): string {
@@ -61,6 +62,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
   isStandalone = false,
   onOpenQrModal,
   issuesCount,
+  openLatestSignal = 0,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedPost, setSelectedPost] = useState<BlogPost | null>(null);
@@ -69,6 +71,17 @@ export const HomeView: React.FC<HomeViewProps> = ({
   const [showCalPicker, setShowCalPicker] = useState(false);
   const [customCalDate, setCustomCalDate] = useState(getTodayIso());
   const [customCalTime, setCustomCalTime] = useState('');
+
+  useEffect(() => {
+    if (openLatestSignal > 0 && posts.length > 0) {
+      openPost(posts[0]);
+      try {
+        localStorage.setItem('dafnos_seen_post_id', posts[0].id);
+      } catch {
+        // ignore
+      }
+    }
+  }, [openLatestSignal, posts.length > 0 ? posts[0]?.id : '']);
 
   const eventByPostId = useMemo(() => {
     const map = new Map<string, ExtractedAnnouncementEvent>();

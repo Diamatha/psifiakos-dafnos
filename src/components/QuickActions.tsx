@@ -38,7 +38,14 @@ export const QuickActions: React.FC<QuickActionsProps> = ({ isStandalone, onOpen
       return;
     }
     const r = await enablePush();
-    if (r === 'ok') { setOn(true); onToast('Οι ειδοποιήσεις ενεργοποιήθηκαν 🔔'); }
+    if (r === 'ok') {
+      setOn(true);
+      onToast(
+        isIOS
+          ? 'Ενεργές 🔔 (Για μπάνερ στην κορυφή: Ρυθμίσεις → Γνωστοποιήσεις → Δάφνος 1935)'
+          : 'Οι ειδοποιήσεις ενεργοποιήθηκαν 🔔'
+      );
+    }
     else if (r === 'denied') onToast('Οι ειδοποιήσεις είναι αποκλεισμένες. Επιτρέψτε τες από τις ρυθμίσεις της συσκευής.');
     else if (r === 'unsupported') onToast('Η συσκευή δεν υποστηρίζει ειδοποιήσεις.');
     else onToast('Κάτι πήγε στραβά. Δοκιμάστε ξανά αργότερα.');

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
+  Bell,
   BookOpen,
   Compass,
   Download,
@@ -62,6 +63,8 @@ export default function App() {
   const [isIOS, setIsIOS] = useState(false);
   const [apkVersion, setApkVersion] = useState<string | null>(null);
   const [dismissApkUpdate, setDismissApkUpdate] = useState(false);
+  const [announcementBanner, setAnnouncementBanner] = useState<{ title: string; body?: string } | null>(null);
+  const [openLatestSignal, setOpenLatestSignal] = useState(0);
 
   useEffect(() => {
     const ua = window.navigator.userAgent || '';
@@ -85,13 +88,19 @@ export default function App() {
     } else {
       syncPushSubscription();
     }
-    if (new URLSearchParams(window.location.search).get('stats') === '1') {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('stats') === '1') {
       setShowAdminStats(true);
+    }
+    if (params.get('announcement') === 'latest') {
+      setTab('home');
+      setOpenLatestSignal((n) => n + 1);
     }
   }, []);
 
   useEffect(() => {
     let lastRefresh = 0;
+    const SEEN_KEY = 'dafnos_seen_post_id';
     const refreshLiveData = (force = false) => {
       const now = Date.now();
       if (!force && now - lastRefresh < 3 * 60 * 1000) return;
@@ -101,6 +110,20 @@ export default function App() {
         if (live.length > 0 && live !== FALLBACK_POSTS) {
           setPosts(live);
           setIsLiveSynced(true);
+          try {
+            const latestId = live[0].id;
+            const prevSeen = localStorage.getItem(SEEN_KEY);
+            if (!prevSeen) {
+              localStorage.setItem(SEEN_KEY, latestId);
+            } else if (prevSeen !== latestId) {
+              setAnnouncementBanner({
+                title: '📢 Νέα ανακοίνωση',
+                body: live[0].title,
+              });
+            }
+          } catch {
+            // ignore
+          }
         }
       });
       fetchDafnosWeather().then((w) => {
@@ -120,9 +143,40 @@ export default function App() {
     };
     const onOnline = () => refreshLiveData(true);
 
+    const onSwMessage = (ev: MessageEvent) => {
+      const data = ev.data;
+      if (!data || typeof data !== 'object') return;
+      if (data.type === 'DAFNOS_PUSH_BANNER') {
+        setAnnouncementBanner({ title: data.title || '📢 Νέα ανακοίνωση', body: data.body });
+        refreshLiveData(true);
+      } else if (data.type === 'DAFNOS_OPEN_LATEST') {
+        setTab('home');
+        setOpenLatestSignal((n) => n + 1);
+        setAnnouncementBanner(null);
+        refreshLiveData(true);
+      }
+    };
+    const onApkAnnouncement = (ev: Event) => {
+      const detail = (ev as CustomEvent<{ title?: string }>).detail;
+      setAnnouncementBanner({
+        title: '📢 Νέα ανακοίνωση',
+        body: detail?.title || 'Δείτε τη νέα ανακοίνωση του Συλλόγου.',
+      });
+      refreshLiveData(true);
+    };
+    const onApkOpenLatest = () => {
+      setTab('home');
+      setOpenLatestSignal((n) => n + 1);
+      setAnnouncementBanner(null);
+      refreshLiveData(true);
+    };
+
     document.addEventListener('visibilitychange', onVisible);
     window.addEventListener('focus', onVisible);
     window.addEventListener('online', onOnline);
+    window.addEventListener('dafnos-new-announcement', onApkAnnouncement);
+    window.addEventListener('dafnos-open-latest', onApkOpenLatest);
+    navigator.serviceWorker?.addEventListener('message', onSwMessage);
     const interval = window.setInterval(() => {
       if (!document.hidden) refreshLiveData(false);
     }, 15 * 60 * 1000);
@@ -131,6 +185,9 @@ export default function App() {
       document.removeEventListener('visibilitychange', onVisible);
       window.removeEventListener('focus', onVisible);
       window.removeEventListener('online', onOnline);
+      window.removeEventListener('dafnos-new-announcement', onApkAnnouncement);
+      window.removeEventListener('dafnos-open-latest', onApkOpenLatest);
+      navigator.serviceWorker?.removeEventListener('message', onSwMessage);
       window.clearInterval(interval);
     };
   }, []);
@@ -272,6 +329,61 @@ export default function App() {
 
       {/* Main Content */}
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 pt-5 pb-24 lg:pb-10">
+        {announcementBanner && (
+          <div
+            role="status"
+            className="mb-4 rounded-2xl border border-gold-400/75 bg-gradient-to-r from-gold-500/25 via-charcoal to-charcoal p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3 shadow-2xl"
+          >
+            <div className="flex items-center gap-3 min-w-0 flex-1">
+              <div className="w-9 h-9 rounded-xl bg-gold-500 text-obsidian flex items-center justify-center shrink-0">
+                <Bell className="w-4 h-4" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-xs font-extrabold uppercase tracking-wider text-gold-300">
+                  {announcementBanner.title}
+                </div>
+                {announcementBanner.body && (
+                  <div className="text-sm font-bold text-white truncate mt-0.5">
+                    {announcementBanner.body}
+                  </div>
+                )}
+              </div>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  setTab('home');
+                  setOpenLatestSignal((n) => n + 1);
+                  setAnnouncementBanner(null);
+                  try {
+                    if (posts[0]?.id) localStorage.setItem('dafnos_seen_post_id', posts[0].id);
+                  } catch {
+                    // ignore
+                  }
+                }}
+                className="rounded-xl bg-gold-500 hover:bg-gold-400 text-obsidian font-extrabold text-xs px-3.5 py-2 transition-colors"
+              >
+                Προβολή
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setAnnouncementBanner(null);
+                  try {
+                    if (posts[0]?.id) localStorage.setItem('dafnos_seen_post_id', posts[0].id);
+                  } catch {
+                    // ignore
+                  }
+                }}
+                aria-label="Κλείσιμο ειδοποίησης"
+                className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-parchment/80"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        )}
         {isApkOutdated(apkVersion) && !dismissApkUpdate && (
           <div className="mb-4 rounded-2xl border border-gold-400/60 bg-gradient-to-r from-gold-500/20 via-charcoal to-charcoal p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3 shadow-lg">
             <div className="min-w-0 flex-1">
@@ -314,6 +426,7 @@ export default function App() {
             isStandalone={isStandalone}
             onOpenQrModal={() => setShowQrModal(true)}
             issuesCount={issues.length}
+            openLatestSignal={openLatestSignal}
           />
         )}
         {tab === 'map' && <MapExplore lang="el" onToast={showToast} />}

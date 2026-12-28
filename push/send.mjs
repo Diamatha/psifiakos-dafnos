@@ -90,7 +90,7 @@ const payload = JSON.stringify({
   notification: {
     title: '📢 Νέα ανακοίνωση',
     body: bodyText,
-    navigate: SITE,
+    navigate: `${SITE}?announcement=latest`,
     icon: `${SITE}icons/icon-192.png`,
   },
 });

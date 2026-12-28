@@ -2,7 +2,7 @@ const PROJECT_ID = 'dafnos-push-1935';
 const API_KEY = 'AIzaSyCWJSKlCaZIVSqm1cmVKNFXMw1unc3nHYc';
 const BASE = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents`;
 
-export const LATEST_APK_VERSION = '2.4';
+export const LATEST_APK_VERSION = '2.12';
 
 export function parseApkVersion(ua: string): string | null {
   const m = ua.match(/PsifiakosDafnosApp\/(\d+(?:\.\d+)*)/i);
