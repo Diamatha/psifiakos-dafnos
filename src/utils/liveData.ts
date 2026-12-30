@@ -19,20 +19,53 @@ export interface LiveWeather {
   daily: { day: string; min: number; max: number; icon: string }[];
 }
 
-function weatherCodeInfo(code: number): { el: string; en: string; icon: string } {
-  if (code === 0) return { el: 'Αίθριος', en: 'Clear sky', icon: '☀️' };
-  if (code <= 2) return { el: 'Λίγες νεφώσεις', en: 'Partly cloudy', icon: '⛅' };
+function isDafnosNight(date: Date = new Date()): boolean {
+  const rad = Math.PI / 180;
+  const start = Date.UTC(date.getUTCFullYear(), 0, 0);
+  const dayOfYear = (date.getTime() - start) / 86400000;
+  const b = (360 / 365) * (dayOfYear - 81) * rad;
+  const decl = 23.44 * Math.sin(b) * rad;
+  const eqtMin = 9.87 * Math.sin(2 * b) - 7.53 * Math.cos(b) - 1.5 * Math.sin(b);
+  const solarNoonUtc = 12 - VILLAGE_CENTER.lng / 15 - eqtMin / 60;
+  const utcHours =
+    date.getUTCHours() + date.getUTCMinutes() / 60 + date.getUTCSeconds() / 3600;
+  const hourAngle = (utcHours - solarNoonUtc) * 15 * rad;
+  const latRad = VILLAGE_CENTER.lat * rad;
+  const sinElev =
+    Math.sin(latRad) * Math.sin(decl) +
+    Math.cos(latRad) * Math.cos(decl) * Math.cos(hourAngle);
+  return sinElev < -0.0145;
+}
+
+function weatherCodeInfo(
+  code: number,
+  isNight = false
+): { el: string; en: string; icon: string } {
+  if (code === 0) {
+    return { el: 'Αίθριος', en: 'Clear sky', icon: isNight ? '🌙' : '☀️' };
+  }
+  if (code <= 2) {
+    return {
+      el: 'Λίγες νεφώσεις',
+      en: 'Partly cloudy',
+      icon: isNight ? '☁️' : '⛅',
+    };
+  }
   if (code === 3) return { el: 'Συννεφιά', en: 'Overcast', icon: '☁️' };
   if (code === 45 || code === 48) return { el: 'Ομίχλη', en: 'Fog', icon: '🌫️' };
   if (code >= 51 && code <= 67) return { el: 'Βροχή', en: 'Rain', icon: '🌧️' };
   if (code >= 71 && code <= 77) return { el: 'Χιονόπτωση', en: 'Snowfall', icon: '❄️' };
   if (code >= 80 && code <= 82) return { el: 'Μπόρες', en: 'Showers', icon: '🌦️' };
   if (code >= 95) return { el: 'Καταιγίδα', en: 'Thunderstorm', icon: '⛈️' };
-  return { el: 'Μεταβλητός', en: 'Variable', icon: '🌤️' };
+  return { el: 'Μεταβλητός', en: 'Variable', icon: isNight ? '🌙' : '🌤️' };
 }
 
-function metSymbolInfo(sym: string): { el: string; en: string; icon: string; code: number } {
+function metSymbolInfo(
+  sym: string,
+  forceNight = false
+): { el: string; en: string; icon: string; code: number } {
   const s = (sym || '').toLowerCase();
+  const night = forceNight || s.includes('night');
   if (s.includes('thunder')) return { el: 'Καταιγίδα', en: 'Thunderstorm', icon: '⛈️', code: 95 };
   if (s.includes('sleet')) return { el: 'Χιονόνερο', en: 'Sleet', icon: '🌨️', code: 68 };
   if (s.includes('snow')) return { el: 'Χιονόπτωση', en: 'Snowfall', icon: '❄️', code: 73 };
@@ -40,14 +73,21 @@ function metSymbolInfo(sym: string): { el: string; en: string; icon: string; cod
   if (s.includes('rain')) return { el: 'Βροχή', en: 'Rain', icon: '🌧️', code: 61 };
   if (s.includes('fog')) return { el: 'Ομίχλη', en: 'Fog', icon: '🌫️', code: 45 };
   if (s.startsWith('cloudy')) return { el: 'Συννεφιά', en: 'Overcast', icon: '☁️', code: 3 };
-  if (s.startsWith('partlycloudy')) return { el: 'Λίγες νεφώσεις', en: 'Partly cloudy', icon: '⛅', code: 2 };
+  if (s.startsWith('partlycloudy')) {
+    return {
+      el: 'Λίγες νεφώσεις',
+      en: 'Partly cloudy',
+      icon: night ? '☁️' : '⛅',
+      code: 2,
+    };
+  }
   if (s.startsWith('fair')) {
-    return { el: 'Αίθριος', en: 'Fair', icon: s.includes('night') ? '🌙' : '🌤️', code: 1 };
+    return { el: 'Αίθριος', en: 'Fair', icon: night ? '🌙' : '🌤️', code: 1 };
   }
   if (s.startsWith('clearsky')) {
-    return { el: 'Αίθριος', en: 'Clear sky', icon: s.includes('night') ? '🌙' : '☀️', code: 0 };
+    return { el: 'Αίθριος', en: 'Clear sky', icon: night ? '🌙' : '☀️', code: 0 };
   }
-  return { el: 'Μεταβλητός', en: 'Variable', icon: '🌤️', code: 1 };
+  return { el: 'Μεταβλητός', en: 'Variable', icon: night ? '🌙' : '🌤️', code: 1 };
 }
 
 const GREEK_DAYS = ['Κυρ', 'Δευ', 'Τρί', 'Τετ', 'Πέμ', 'Παρ', 'Σάβ'];
@@ -91,7 +131,7 @@ async function fetchJsonWithTimeout(url: string, ms = 8000): Promise<unknown> {
 
 async function fetchFromMetNorway(): Promise<LiveWeather | null> {
   try {
-    const url = `https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${VILLAGE_CENTER.lat}&lon=${VILLAGE_CENTER.lng}&altitude=1050&_=${Math.floor(Date.now() / 60000)}`;
+    const url = `https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${VILLAGE_CENTER.lat}&lon=${VILLAGE_CENTER.lng}&altitude=1050`;
     const data = (await fetchJsonWithTimeout(url)) as {
       properties?: {
         timeseries?: Array<{
@@ -121,12 +161,13 @@ async function fetchFromMetNorway(): Promise<LiveWeather | null> {
 
     const curDetails = best.data?.instant?.details;
     if (typeof curDetails?.air_temperature !== 'number') return null;
+    const nightNow = isDafnosNight();
     const curSym =
       best.data?.next_1_hours?.summary?.symbol_code ||
       best.data?.next_6_hours?.summary?.symbol_code ||
       best.data?.next_12_hours?.summary?.symbol_code ||
-      'clearsky_day';
-    const curInfo = metSymbolInfo(curSym);
+      (nightNow ? 'clearsky_night' : 'clearsky_day');
+    const curInfo = metSymbolInfo(curSym, nightNow);
 
     const todayAthens = athensDateAndHour(new Date().toISOString()).date;
     const byDate = new Map<
@@ -189,10 +230,15 @@ async function fetchFromMetNorway(): Promise<LiveWeather | null> {
 
 async function fetchFromOpenMeteo(): Promise<LiveWeather | null> {
   try {
-    const url = `https://api.open-meteo.com/v1/forecast?latitude=${VILLAGE_CENTER.lat}&longitude=${VILLAGE_CENTER.lng}&elevation=1050&current=temperature_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=Europe%2FAthens&forecast_days=5&_=${Math.floor(Date.now() / 60000)}`;
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${VILLAGE_CENTER.lat}&longitude=${VILLAGE_CENTER.lng}&elevation=1050&current=temperature_2m,weather_code,wind_speed_10m,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=Europe%2FAthens&forecast_days=5&_=${Math.floor(Date.now() / 60000)}`;
     const data = (await fetchJsonWithTimeout(url)) as {
       error?: boolean;
-      current?: { temperature_2m: number; weather_code: number; wind_speed_10m: number };
+      current?: {
+        temperature_2m: number;
+        weather_code: number;
+        wind_speed_10m: number;
+        is_day?: number;
+      };
       daily?: {
         time?: string[];
         weather_code: number[];
@@ -202,10 +248,11 @@ async function fetchFromOpenMeteo(): Promise<LiveWeather | null> {
     } | null;
     if (!data || data.error || !data.current) return null;
     const cur = data.current;
-    const info = weatherCodeInfo(cur.weather_code);
+    const nightNow = cur.is_day !== undefined ? cur.is_day === 0 : isDafnosNight();
+    const info = weatherCodeInfo(cur.weather_code, nightNow);
     const daily = (data.daily?.time || []).slice(0, 5).map((iso: string, i: number) => {
       const d = new Date(iso + 'T12:00:00');
-      const dInfo = weatherCodeInfo(data.daily!.weather_code[i]);
+      const dInfo = weatherCodeInfo(data.daily!.weather_code[i], false);
       return {
         day: GREEK_DAYS[d.getDay()],
         min: Math.round(data.daily!.temperature_2m_min[i]),
@@ -238,14 +285,15 @@ async function fetchFromWttr(): Promise<LiveWeather | null> {
     const cur = data?.current_condition?.[0];
     if (!cur || cur.temp_C === undefined) return null;
     const wmoLike = Number(cur.weatherCode) === 113 ? 0 : Number(cur.weatherCode) <= 119 ? 2 : 3;
-    const info = weatherCodeInfo(wmoLike);
+    const info = weatherCodeInfo(wmoLike, isDafnosNight());
+    const dayInfo = weatherCodeInfo(wmoLike, false);
     const daily = (data?.weather || []).slice(0, 4).map((w) => {
       const d = new Date(w.date + 'T12:00:00');
       return {
         day: GREEK_DAYS[d.getDay()],
         min: Math.round(Number(w.mintempC)),
         max: Math.round(Number(w.maxtempC)),
-        icon: info.icon,
+        icon: dayInfo.icon,
       };
     });
     return {
