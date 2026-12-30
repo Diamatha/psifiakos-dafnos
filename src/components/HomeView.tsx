@@ -10,6 +10,7 @@ import {
   Images,
   MapPin,
   Newspaper,
+  RefreshCw,
   Search,
   Share2,
   Sparkles,
@@ -40,6 +41,8 @@ interface HomeViewProps {
   posts: BlogPost[];
   isLiveSynced: boolean;
   weather: LiveWeather | null;
+  onRefreshWeather?: () => void;
+  weatherRefreshing?: boolean;
   onNavigate: (tab: TabKey, subTab?: 'history' | 'photos' | 'videos') => void;
   onToast: (msg: string) => void;
   isStandalone?: boolean;
@@ -57,6 +60,8 @@ function getTodayIso(): string {
 export const HomeView: React.FC<HomeViewProps> = ({
   posts,
   weather,
+  onRefreshWeather,
+  weatherRefreshing = false,
   onNavigate,
   onToast,
   isStandalone = false,
@@ -232,9 +237,33 @@ export const HomeView: React.FC<HomeViewProps> = ({
                       </div>
                     ))}
                   </div>
-                  <div className="mt-2 flex items-center justify-end gap-1 text-[11px] text-parchment/55">
-                    <Wind className="w-3 h-3" />
-                    {weather.wind} km/h
+                  <div className="mt-2 flex items-center justify-between gap-2 text-[11px] text-parchment/55">
+                    <span className="inline-flex items-center gap-1.5">
+                      <span>
+                        Ενημ.{' '}
+                        {new Date(weather.updatedAt).toLocaleTimeString('el-GR', {
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })}
+                      </span>
+                      {onRefreshWeather && (
+                        <button
+                          type="button"
+                          onClick={onRefreshWeather}
+                          aria-label="Ανανέωση καιρού"
+                          title="Ανανέωση καιρού"
+                          className="p-0.5 rounded hover:text-gold-300 transition-colors"
+                        >
+                          <RefreshCw
+                            className={`w-3 h-3 ${weatherRefreshing ? 'animate-spin text-gold-300' : ''}`}
+                          />
+                        </button>
+                      )}
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <Wind className="w-3 h-3" />
+                      {weather.wind} km/h
+                    </span>
                   </div>
                 </div>
               )}

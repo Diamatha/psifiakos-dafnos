@@ -65,6 +65,7 @@ export default function App() {
   const [dismissApkUpdate, setDismissApkUpdate] = useState(false);
   const [announcementBanner, setAnnouncementBanner] = useState<{ title: string; body?: string } | null>(null);
   const [openLatestSignal, setOpenLatestSignal] = useState(0);
+  const [weatherRefreshing, setWeatherRefreshing] = useState(false);
 
   useEffect(() => {
     const ua = window.navigator.userAgent || '';
@@ -98,42 +99,72 @@ export default function App() {
     }
   }, []);
 
+  const refreshWeatherNow = async () => {
+    setWeatherRefreshing(true);
+    const w = await fetchDafnosWeather();
+    if (w) setWeather(w);
+    setWeatherRefreshing(false);
+    return w;
+  };
+
   useEffect(() => {
-    let lastRefresh = 0;
+    let lastPostsAt = 0;
+    let lastWeatherOkAt = 0;
+    let retryTimer = 0;
     const SEEN_KEY = 'dafnos_seen_post_id';
+
     const refreshLiveData = (force = false) => {
       const now = Date.now();
-      if (!force && now - lastRefresh < 3 * 60 * 1000) return;
-      lastRefresh = now;
-
-      fetchLiveBloggerPosts().then((live) => {
-        if (live.length > 0 && live !== FALLBACK_POSTS) {
-          setPosts(live);
-          setIsLiveSynced(true);
-          try {
-            const latestId = live[0].id;
-            const prevSeen = localStorage.getItem(SEEN_KEY);
-            if (!prevSeen) {
-              localStorage.setItem(SEEN_KEY, latestId);
-            } else if (prevSeen !== latestId) {
-              setAnnouncementBanner({
-                title: '📢 Νέα ανακοίνωση',
-                body: live[0].title,
-              });
+      if (force || now - lastPostsAt >= 3 * 60 * 1000) {
+        lastPostsAt = now;
+        fetchLiveBloggerPosts().then((live) => {
+          if (live.length > 0 && live !== FALLBACK_POSTS) {
+            setPosts(live);
+            setIsLiveSynced(true);
+            try {
+              const latestId = live[0].id;
+              const prevSeen = localStorage.getItem(SEEN_KEY);
+              if (!prevSeen) {
+                localStorage.setItem(SEEN_KEY, latestId);
+              } else if (prevSeen !== latestId) {
+                setAnnouncementBanner({
+                  title: '📢 Νέα ανακοίνωση',
+                  body: live[0].title,
+                });
+              }
+            } catch {
+              // ignore
             }
-          } catch {
-            // ignore
           }
-        }
-      });
-      fetchDafnosWeather().then((w) => {
-        if (w) setWeather(w);
-      });
-      fetchLiveNewspaperIssues().then((liveIssues) => {
-        if (liveIssues.length > 0) {
-          setIssues(liveIssues);
-        }
-      });
+        });
+        fetchLiveNewspaperIssues().then((liveIssues) => {
+          if (liveIssues.length > 0) {
+            setIssues(liveIssues);
+          }
+        });
+      }
+
+      if (force || now - lastWeatherOkAt >= 3 * 60 * 1000) {
+        setWeatherRefreshing(true);
+        fetchDafnosWeather().then((w) => {
+          setWeatherRefreshing(false);
+          if (w) {
+            lastWeatherOkAt = Date.now();
+            setWeather(w);
+          } else if (!retryTimer) {
+            // If network wasn't ready right at device unlock, retry once after 2.5s
+            retryTimer = window.setTimeout(() => {
+              retryTimer = 0;
+              fetchDafnosWeather().then((w2) => {
+                if (w2) {
+                  lastWeatherOkAt = Date.now();
+                  setWeather(w2);
+                }
+              });
+            }, 2500);
+          }
+        });
+      }
     };
 
     refreshLiveData(true);
@@ -173,6 +204,7 @@ export default function App() {
 
     document.addEventListener('visibilitychange', onVisible);
     window.addEventListener('focus', onVisible);
+    window.addEventListener('pageshow', onVisible);
     window.addEventListener('online', onOnline);
     window.addEventListener('dafnos-new-announcement', onApkAnnouncement);
     window.addEventListener('dafnos-open-latest', onApkOpenLatest);
@@ -184,11 +216,13 @@ export default function App() {
     return () => {
       document.removeEventListener('visibilitychange', onVisible);
       window.removeEventListener('focus', onVisible);
+      window.removeEventListener('pageshow', onVisible);
       window.removeEventListener('online', onOnline);
       window.removeEventListener('dafnos-new-announcement', onApkAnnouncement);
       window.removeEventListener('dafnos-open-latest', onApkOpenLatest);
       navigator.serviceWorker?.removeEventListener('message', onSwMessage);
       window.clearInterval(interval);
+      if (retryTimer) window.clearTimeout(retryTimer);
     };
   }, []);
 
@@ -421,6 +455,8 @@ export default function App() {
             posts={posts}
             isLiveSynced={isLiveSynced}
             weather={weather}
+            onRefreshWeather={() => { refreshWeatherNow(); }}
+            weatherRefreshing={weatherRefreshing}
             onNavigate={handleNavigate}
             onToast={showToast}
             isStandalone={isStandalone}

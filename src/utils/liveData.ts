@@ -15,6 +15,7 @@ export interface LiveWeather {
   labelEl: string;
   labelEn: string;
   icon: string;
+  updatedAt: number;
   daily: { day: string; min: number; max: number; icon: string }[];
 }
 
@@ -30,23 +31,185 @@ function weatherCodeInfo(code: number): { el: string; en: string; icon: string }
   return { el: 'Μεταβλητός', en: 'Variable', icon: '🌤️' };
 }
 
+function metSymbolInfo(sym: string): { el: string; en: string; icon: string; code: number } {
+  const s = (sym || '').toLowerCase();
+  if (s.includes('thunder')) return { el: 'Καταιγίδα', en: 'Thunderstorm', icon: '⛈️', code: 95 };
+  if (s.includes('sleet')) return { el: 'Χιονόνερο', en: 'Sleet', icon: '🌨️', code: 68 };
+  if (s.includes('snow')) return { el: 'Χιονόπτωση', en: 'Snowfall', icon: '❄️', code: 73 };
+  if (s.includes('rainshowers')) return { el: 'Μπόρες', en: 'Showers', icon: '🌦️', code: 80 };
+  if (s.includes('rain')) return { el: 'Βροχή', en: 'Rain', icon: '🌧️', code: 61 };
+  if (s.includes('fog')) return { el: 'Ομίχλη', en: 'Fog', icon: '🌫️', code: 45 };
+  if (s.startsWith('cloudy')) return { el: 'Συννεφιά', en: 'Overcast', icon: '☁️', code: 3 };
+  if (s.startsWith('partlycloudy')) return { el: 'Λίγες νεφώσεις', en: 'Partly cloudy', icon: '⛅', code: 2 };
+  if (s.startsWith('fair')) {
+    return { el: 'Αίθριος', en: 'Fair', icon: s.includes('night') ? '🌙' : '🌤️', code: 1 };
+  }
+  if (s.startsWith('clearsky')) {
+    return { el: 'Αίθριος', en: 'Clear sky', icon: s.includes('night') ? '🌙' : '☀️', code: 0 };
+  }
+  return { el: 'Μεταβλητός', en: 'Variable', icon: '🌤️', code: 1 };
+}
+
 const GREEK_DAYS = ['Κυρ', 'Δευ', 'Τρί', 'Τετ', 'Πέμ', 'Παρ', 'Σάβ'];
 
-export async function fetchDafnosWeather(): Promise<LiveWeather | null> {
+function athensDateAndHour(isoUtc: string): { date: string; hour: number } {
+  const d = new Date(isoUtc);
   try {
-    const url = `https://api.open-meteo.com/v1/forecast?latitude=${VILLAGE_CENTER.lat}&longitude=${VILLAGE_CENTER.lng}&current=temperature_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=Europe%2FAthens&forecast_days=5`;
-    const res = await fetch(url, { cache: 'no-store' });
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Europe/Athens',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      hour12: false,
+    }).formatToParts(d);
+    const get = (t: string) => parts.find((p) => p.type === t)?.value || '00';
+    return {
+      date: `${get('year')}-${get('month')}-${get('day')}`,
+      hour: Number(get('hour')) % 24,
+    };
+  } catch {
+    const shifted = new Date(d.getTime() + 2 * 3600 * 1000);
+    return {
+      date: shifted.toISOString().slice(0, 10),
+      hour: shifted.getUTCHours(),
+    };
+  }
+}
+
+async function fetchJsonWithTimeout(url: string, ms = 8000): Promise<unknown> {
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = ctrl ? window.setTimeout(() => ctrl.abort(), ms) : 0;
+  try {
+    const res = await fetch(url, { cache: 'no-store', signal: ctrl?.signal });
     if (!res.ok) return null;
-    const data = await res.json();
+    return await res.json();
+  } finally {
+    if (timer) window.clearTimeout(timer);
+  }
+}
+
+async function fetchFromMetNorway(): Promise<LiveWeather | null> {
+  try {
+    const url = `https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${VILLAGE_CENTER.lat}&lon=${VILLAGE_CENTER.lng}&altitude=1050&_=${Math.floor(Date.now() / 60000)}`;
+    const data = (await fetchJsonWithTimeout(url)) as {
+      properties?: {
+        timeseries?: Array<{
+          time: string;
+          data: {
+            instant?: { details?: { air_temperature?: number; wind_speed?: number } };
+            next_1_hours?: { summary?: { symbol_code?: string } };
+            next_6_hours?: { summary?: { symbol_code?: string } };
+            next_12_hours?: { summary?: { symbol_code?: string } };
+          };
+        }>;
+      };
+    } | null;
+    const ts = data?.properties?.timeseries;
+    if (!Array.isArray(ts) || ts.length === 0) return null;
+
+    const nowMs = Date.now();
+    let best = ts[0];
+    let bestDiff = Math.abs(Date.parse(best.time) - nowMs);
+    for (const item of ts.slice(0, 12)) {
+      const diff = Math.abs(Date.parse(item.time) - nowMs);
+      if (diff < bestDiff) {
+        best = item;
+        bestDiff = diff;
+      }
+    }
+
+    const curDetails = best.data?.instant?.details;
+    if (typeof curDetails?.air_temperature !== 'number') return null;
+    const curSym =
+      best.data?.next_1_hours?.summary?.symbol_code ||
+      best.data?.next_6_hours?.summary?.symbol_code ||
+      best.data?.next_12_hours?.summary?.symbol_code ||
+      'clearsky_day';
+    const curInfo = metSymbolInfo(curSym);
+
+    const todayAthens = athensDateAndHour(new Date().toISOString()).date;
+    const byDate = new Map<
+      string,
+      { min: number; max: number; sym: string; symScore: number }
+    >();
+
+    for (const entry of ts) {
+      const t = entry.data?.instant?.details?.air_temperature;
+      if (typeof t !== 'number') continue;
+      const { date, hour } = athensDateAndHour(entry.time);
+      if (date < todayAthens) continue;
+      const sym =
+        entry.data?.next_6_hours?.summary?.symbol_code ||
+        entry.data?.next_1_hours?.summary?.symbol_code ||
+        entry.data?.next_12_hours?.summary?.symbol_code ||
+        'fair_day';
+      const cleanSym = sym.replace(/_night$/i, '_day');
+      const score = 24 - Math.abs(hour - 13);
+      const prev = byDate.get(date);
+      if (!prev) {
+        byDate.set(date, { min: t, max: t, sym: cleanSym, symScore: score });
+      } else {
+        prev.min = Math.min(prev.min, t);
+        prev.max = Math.max(prev.max, t);
+        if (score > prev.symScore) {
+          prev.sym = cleanSym;
+          prev.symScore = score;
+        }
+      }
+    }
+
+    const daily = Array.from(byDate.entries())
+      .sort(([a], [b]) => a.localeCompare(b))
+      .slice(0, 5)
+      .map(([iso, val]) => {
+        const d = new Date(iso + 'T12:00:00');
+        return {
+          day: GREEK_DAYS[d.getDay()],
+          min: Math.round(val.min),
+          max: Math.round(val.max),
+          icon: metSymbolInfo(val.sym).icon,
+        };
+      });
+
+    return {
+      temp: Math.round(curDetails.air_temperature),
+      wind: Math.round((curDetails.wind_speed || 0) * 3.6),
+      code: curInfo.code,
+      labelEl: curInfo.el,
+      labelEn: curInfo.en,
+      icon: curInfo.icon,
+      updatedAt: Date.now(),
+      daily,
+    };
+  } catch {
+    return null;
+  }
+}
+
+async function fetchFromOpenMeteo(): Promise<LiveWeather | null> {
+  try {
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${VILLAGE_CENTER.lat}&longitude=${VILLAGE_CENTER.lng}&elevation=1050&current=temperature_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=Europe%2FAthens&forecast_days=5&_=${Math.floor(Date.now() / 60000)}`;
+    const data = (await fetchJsonWithTimeout(url)) as {
+      error?: boolean;
+      current?: { temperature_2m: number; weather_code: number; wind_speed_10m: number };
+      daily?: {
+        time?: string[];
+        weather_code: number[];
+        temperature_2m_min: number[];
+        temperature_2m_max: number[];
+      };
+    } | null;
+    if (!data || data.error || !data.current) return null;
     const cur = data.current;
     const info = weatherCodeInfo(cur.weather_code);
     const daily = (data.daily?.time || []).slice(0, 5).map((iso: string, i: number) => {
       const d = new Date(iso + 'T12:00:00');
-      const dInfo = weatherCodeInfo(data.daily.weather_code[i]);
+      const dInfo = weatherCodeInfo(data.daily!.weather_code[i]);
       return {
         day: GREEK_DAYS[d.getDay()],
-        min: Math.round(data.daily.temperature_2m_min[i]),
-        max: Math.round(data.daily.temperature_2m_max[i]),
+        min: Math.round(data.daily!.temperature_2m_min[i]),
+        max: Math.round(data.daily!.temperature_2m_max[i]),
         icon: dInfo.icon,
       };
     });
@@ -57,11 +220,55 @@ export async function fetchDafnosWeather(): Promise<LiveWeather | null> {
       labelEl: info.el,
       labelEn: info.en,
       icon: info.icon,
+      updatedAt: Date.now(),
       daily,
     };
   } catch {
     return null;
   }
+}
+
+async function fetchFromWttr(): Promise<LiveWeather | null> {
+  try {
+    const url = `https://wttr.in/${VILLAGE_CENTER.lat},${VILLAGE_CENTER.lng}?format=j1&_=${Math.floor(Date.now() / 60000)}`;
+    const data = (await fetchJsonWithTimeout(url)) as {
+      current_condition?: Array<{ temp_C?: string; windspeedKmph?: string; weatherCode?: string }>;
+      weather?: Array<{ date: string; maxtempC: string; mintempC: string }>;
+    } | null;
+    const cur = data?.current_condition?.[0];
+    if (!cur || cur.temp_C === undefined) return null;
+    const wmoLike = Number(cur.weatherCode) === 113 ? 0 : Number(cur.weatherCode) <= 119 ? 2 : 3;
+    const info = weatherCodeInfo(wmoLike);
+    const daily = (data?.weather || []).slice(0, 4).map((w) => {
+      const d = new Date(w.date + 'T12:00:00');
+      return {
+        day: GREEK_DAYS[d.getDay()],
+        min: Math.round(Number(w.mintempC)),
+        max: Math.round(Number(w.maxtempC)),
+        icon: info.icon,
+      };
+    });
+    return {
+      temp: Math.round(Number(cur.temp_C)),
+      wind: Math.round(Number(cur.windspeedKmph || 0)),
+      code: wmoLike,
+      labelEl: info.el,
+      labelEn: info.en,
+      icon: info.icon,
+      updatedAt: Date.now(),
+      daily,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchDafnosWeather(): Promise<LiveWeather | null> {
+  return (
+    (await fetchFromMetNorway()) ||
+    (await fetchFromOpenMeteo()) ||
+    (await fetchFromWttr())
+  );
 }
 
 function stripHtml(html: string): string {
