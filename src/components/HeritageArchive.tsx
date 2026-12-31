@@ -21,6 +21,7 @@ import {
 interface HeritageArchiveProps {
   lang: 'el' | 'en';
   initialSubTab?: 'history' | 'photos' | 'videos';
+  videos?: VideoItem[];
 }
 
 interface GalleryPhoto {
@@ -32,7 +33,9 @@ interface GalleryPhoto {
 export const HeritageArchive: React.FC<HeritageArchiveProps> = ({
   lang,
   initialSubTab = 'history',
+  videos,
 }) => {
+  const videoList = videos && videos.length ? videos : VIDEOS;
   const [subTab, setSubTab] = useState<'history' | 'photos' | 'videos'>(initialSubTab);
   const [photoCat, setPhotoCat] = useState('ALL');
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
@@ -112,7 +115,7 @@ export const HeritageArchive: React.FC<HeritageArchiveProps> = ({
             }`}
           >
             <Film className="w-4 h-4 shrink-0" />
-            <span>Βίντεο ({VIDEOS.length})</span>
+            <span>Βίντεο ({videoList.length})</span>
           </button>
         </div>
       </div>
@@ -245,7 +248,7 @@ export const HeritageArchive: React.FC<HeritageArchiveProps> = ({
       {/* VIDEOS TAB */}
       {subTab === 'videos' && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {VIDEOS.map((vid) => (
+          {videoList.map((vid) => (
             <div
               key={vid.youtubeId}
               className="group rounded-2xl border border-white/10 hover:border-gold-500/50 bg-charcoal overflow-hidden shadow-lg flex flex-col justify-between"

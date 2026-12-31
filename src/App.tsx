@@ -20,11 +20,19 @@ import { NewspaperArchive } from './components/NewspaperArchive';
 import { HeritageArchive } from './components/HeritageArchive';
 import { AssociationHub } from './components/AssociationHub';
 import { AdminStatsModal } from './components/AdminStatsModal';
-import { BlogPost, FALLBACK_POSTS, NEWSPAPER_ISSUES, NewspaperIssue } from './data/villageData';
+import {
+  BlogPost,
+  FALLBACK_POSTS,
+  NEWSPAPER_ISSUES,
+  NewspaperIssue,
+  VIDEOS,
+  VideoItem,
+} from './data/villageData';
 import {
   fetchDafnosWeather,
   fetchLiveBloggerPosts,
   fetchLiveNewspaperIssues,
+  fetchLiveVideos,
   LiveWeather,
   shareContent,
 } from './utils/liveData';
@@ -50,6 +58,7 @@ export default function App() {
   const [archiveSubTab, setArchiveSubTab] = useState<'history' | 'photos' | 'videos'>('history');
   const [posts, setPosts] = useState<BlogPost[]>(FALLBACK_POSTS);
   const [issues, setIssues] = useState<NewspaperIssue[]>(NEWSPAPER_ISSUES);
+  const [videos, setVideos] = useState<VideoItem[]>(VIDEOS);
   const [isLiveSynced, setIsLiveSynced] = useState(false);
   const [weather, setWeather] = useState<LiveWeather | null>(null);
   const [toast, setToast] = useState<string | null>(null);
@@ -140,6 +149,11 @@ export default function App() {
         fetchLiveNewspaperIssues().then((liveIssues) => {
           if (liveIssues.length > 0) {
             setIssues(liveIssues);
+          }
+        });
+        fetchLiveVideos().then((liveVideos) => {
+          if (liveVideos.length > 0) {
+            setVideos(liveVideos);
           }
         });
       }
@@ -462,12 +476,13 @@ export default function App() {
             isStandalone={isStandalone}
             onOpenQrModal={() => setShowQrModal(true)}
             issuesCount={issues.length}
+            videosCount={videos.length}
             openLatestSignal={openLatestSignal}
           />
         )}
         {tab === 'map' && <MapExplore lang="el" onToast={showToast} />}
         {tab === 'newspaper' && <NewspaperArchive lang="el" issues={issues} />}
-        {tab === 'archive' && <HeritageArchive lang="el" initialSubTab={archiveSubTab} />}
+        {tab === 'archive' && <HeritageArchive lang="el" initialSubTab={archiveSubTab} videos={videos} />}
         {tab === 'association' && (
           <AssociationHub
             lang="el"

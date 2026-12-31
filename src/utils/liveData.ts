@@ -5,6 +5,8 @@ import {
   NEWSPAPER_ARCHIVE_SCRIPT_URL,
   NEWSPAPER_ISSUES,
   NewspaperIssue,
+  VIDEOS,
+  VideoItem,
   VILLAGE_CENTER,
 } from '../data/villageData';
 
@@ -530,6 +532,80 @@ export async function fetchLiveNewspaperIssues(): Promise<NewspaperIssue[]> {
   } catch {
     return NEWSPAPER_ISSUES;
   }
+}
+
+/**
+ * Live sync of videos directly from Blogspot's Videos page (/p/blog-page_17.html)
+ * via public Blogger Pages JSONP feed, merged with built-in VIDEOS seeds.
+ */
+export function fetchLiveVideos(): Promise<VideoItem[]> {
+  return new Promise((resolve) => {
+    const cbName = '__dafnosVideosCb_' + Date.now();
+    const timer = window.setTimeout(() => {
+      cleanup();
+      resolve(VIDEOS);
+    }, 6000);
+
+    const script = document.createElement('script');
+    function cleanup() {
+      window.clearTimeout(timer);
+      delete (window as unknown as Record<string, unknown>)[cbName];
+      script.remove();
+    }
+
+    (window as unknown as Record<string, unknown>)[cbName] = (json: {
+      feed?: { entry?: Array<Record<string, unknown>> };
+    }) => {
+      cleanup();
+      try {
+        const entries = json?.feed?.entry || [];
+        const videoPage = entries.find((e) => {
+          const links = (e.link as Array<{ rel: string; href: string }>) || [];
+          return links.some((l) => (l.href || '').includes('blog-page_17.html'));
+        });
+        const rawHtml = (videoPage?.content as { $t?: string })?.$t || '';
+        const match = rawHtml.match(/var\s+V\s*=\s*(\[[\s\S]*?\])\s*;/);
+        if (!match) {
+          resolve(VIDEOS);
+          return;
+        }
+        const parsed = JSON.parse(match[1]) as Array<{
+          id?: string;
+          title?: string;
+          description?: string;
+        }>;
+        if (!Array.isArray(parsed) || !parsed.length) {
+          resolve(VIDEOS);
+          return;
+        }
+
+        const knownIds = new Set(VIDEOS.map((v) => v.youtubeId));
+        const extraFromBlog: VideoItem[] = [];
+        for (const item of parsed) {
+          const id = String(item?.id || '').trim();
+          if (!id || knownIds.has(id)) continue;
+          knownIds.add(id);
+          extraFromBlog.push({
+            title: String(item?.title || 'Βίντεο Δάφνου').trim(),
+            youtubeId: id,
+            url: `https://www.youtube.com/watch?v=${id}`,
+            desc: String(item?.description || '').trim(),
+          });
+        }
+        resolve([...extraFromBlog, ...VIDEOS]);
+      } catch {
+        resolve(VIDEOS);
+      }
+    };
+
+    script.src = `${BLOG_URL}/feeds/pages/default?alt=json-in-script&max-results=30&callback=${cbName}`;
+    script.async = true;
+    script.onerror = () => {
+      cleanup();
+      resolve(VIDEOS);
+    };
+    document.body.appendChild(script);
+  });
 }
 
 export function distanceKm(lat1: number, lon1: number, lat2: number, lon2: number): number {

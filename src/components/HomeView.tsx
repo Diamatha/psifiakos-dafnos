@@ -48,6 +48,7 @@ interface HomeViewProps {
   isStandalone?: boolean;
   onOpenQrModal: () => void;
   issuesCount?: number;
+  videosCount?: number;
   openLatestSignal?: number;
 }
 
@@ -67,6 +68,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
   isStandalone = false,
   onOpenQrModal,
   issuesCount,
+  videosCount,
   openLatestSignal = 0,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
@@ -331,7 +333,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 <Film className="w-5 h-5" />
               </div>
               <div className="font-bold text-sm text-white">Βίντεο</div>
-              <div className="text-xs text-parchment/65 mt-0.5">{VIDEOS.length} αφιερώματα</div>
+              <div className="text-xs text-parchment/65 mt-0.5">{videosCount ?? VIDEOS.length} αφιερώματα</div>
             </button>
 
             <button
