@@ -592,7 +592,7 @@ export function fetchLiveVideos(): Promise<VideoItem[]> {
             desc: String(item?.description || '').trim(),
           });
         }
-        resolve([...extraFromBlog, ...VIDEOS]);
+        resolve([...extraFromBlog.reverse(), ...VIDEOS]);
       } catch {
         resolve(VIDEOS);
       }
