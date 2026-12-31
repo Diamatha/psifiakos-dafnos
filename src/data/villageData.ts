@@ -23,6 +23,22 @@ export interface VideoItem {
   desc: string;
 }
 
+export interface OralTestimony {
+  id: string;
+  title: string;
+  narrator: string;
+  origin: string;
+  researcher: string;
+  archiveCode: string;
+  duration: string;
+  summary: string;
+  audioUrl: string;
+  youtubeId: string;
+  istorimaUrl: string;
+  archiveUrl: string;
+  spotifyUrl?: string;
+}
+
 export interface HistorySection {
   id: string;
   heading: string;
@@ -508,6 +524,7 @@ export const NEWSPAPER_ISSUES: NewspaperIssue[] = [
 ];
 
 export const VIDEOS: VideoItem[] = [
+  { title: 'Οι δασκάλες κι ο Άρης: Εικόνες του Εμφυλίου στη Φωκίδα (Istorima)', youtubeId: 'F4s4xOxnDbA', url: 'https://youtu.be/F4s4xOxnDbA', desc: 'Ηχητική μαρτυρία της Σοφίας Σκρέκη από τον Δάφνο Φωκίδας (αρχείο Istorima, 14:28).' },
   { title: 'Εκδηλώσεις Ένωσης Δαφναίων Δωρίδας Καλοκαίρι 2025', youtubeId: '5foJiPFDvpc', url: 'https://www.youtube.com/watch?v=5foJiPFDvpc', desc: 'Στιγμές από τις καλοκαιρινές εκδηλώσεις της Ένωσης στον Δάφνο.' },
   { title: 'Οδοιπορικό στον Δάφνο 1988', youtubeId: 'SnXQEyM7w6Y', url: 'https://www.youtube.com/watch?v=SnXQEyM7w6Y', desc: 'Σπάνιο αρχειακό οδοιπορικό στο χωριό μας το 1988 — πολύτιμη ψηφιακή μνήμη.' },
   { title: '«Περίχωρα» του Δάφνου', youtubeId: 'Q2SkVNVPWAg', url: 'https://www.youtube.com/watch?v=Q2SkVNVPWAg', desc: 'Εναέριες λήψεις και εικόνες από τα περίχωρα και τη φύση των Βαρδουσίων.' },
@@ -517,6 +534,26 @@ export const VIDEOS: VideoItem[] = [
   { title: 'Δάφνος Δωρίδας (Dafnos Doridas)', youtubeId: 'G4A-c8TMyT8', url: 'https://www.youtube.com/watch?v=G4A-c8TMyT8', desc: 'Παρουσίαση του Δάφνου Δωρίδας στις πλαγιές των Βαρδουσίων.' },
   { title: 'Dafnos 24/07/2022', youtubeId: 'lXuY-F8PLcg', url: 'https://www.youtube.com/watch?v=lXuY-F8PLcg', desc: 'Καλοκαιρινή περιήγηση στον Δάφνο (Ιούλιος 2022).' },
   { title: 'Ένα μικρό χωριό στην καρδιά των Βαρδουσίων (1050μ)', youtubeId: 'SqddeByln3A', url: 'https://www.youtube.com/watch?v=SqddeByln3A', desc: 'Εικόνες από τον ορεινό Δάφνο σε υψόμετρο 1.050 μέτρων.' },
+];
+
+export const ORAL_TESTIMONIES: OralTestimony[] = [
+  {
+    id: 'istorima-96',
+    title: 'Οι δασκάλες κι ο Άρης: Εικόνες του Εμφυλίου στη Φωκίδα',
+    narrator: 'Σοφία Σκρέκη',
+    origin: 'Δάφνος Φωκίδας',
+    researcher: 'Δημήτρης Μόσχος',
+    archiveCode: 'EL-14600',
+    duration: '14:28',
+    summary:
+      'Στα χρόνια του Εμφυλίου, η μικρή Σοφία Σκρέκη φεύγει από τον Δάφνο Φωκίδας με τα μουλάρια για να αγοράσει προμήθειες σε ένα άλλο χωριό κι όσα βλέπει στον δρόμο μένουν για πάντα στη μνήμη της. Το βράδυ της Ανάστασης, αντικρίζει για πρώτη φορά τον Άρη Βελουχιώτη.',
+    audioUrl:
+      'https://istorimaplatformstaging.blob.core.windows.net/895e8137-a97d-498e-ad59-50ab76b3328d/895e8137-a97d-498e-ad59-50ab76b3328d.mp3',
+    youtubeId: 'F4s4xOxnDbA',
+    istorimaUrl: 'https://www.istorima.org/podcasts/96',
+    archiveUrl: 'https://archive.istorima.org/interviews/EL-14600',
+    spotifyUrl: 'https://open.spotify.com/episode/3RpKQXAZCyBlEjH76Lyb3D',
+  },
 ];
 
 export const HISTORY_TIMELINE = [

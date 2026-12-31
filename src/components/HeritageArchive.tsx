@@ -4,7 +4,9 @@ import {
   ChevronLeft,
   ChevronRight,
   ExternalLink,
+  FileText,
   Film,
+  Headphones,
   Images,
   Play,
   X,
@@ -13,6 +15,7 @@ import {
   HISTORY_SECTIONS,
   HISTORY_TIMELINE,
   MAP_POIS,
+  ORAL_TESTIMONIES,
   PHOTO_ARCHIVE_SCRIPT_URL,
   VIDEOS,
   VideoItem,
@@ -139,6 +142,102 @@ export const HeritageArchive: React.FC<HeritageArchiveProps> = ({
               ))}
             </div>
           </div>
+
+          {/* Oral Testimonies (Istorima) */}
+          <section className="rounded-3xl border border-gold-500/35 bg-gradient-to-br from-charcoal to-obsidian p-5 sm:p-6 shadow-xl">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gold-400">
+                <Headphones className="w-4 h-4" />
+                <span>
+                  {lang === 'el'
+                    ? 'Προφορικές Μαρτυρίες · Αρχείο Istorima'
+                    : 'Oral Testimonies · Istorima Archive'}
+                </span>
+              </div>
+              <span className="rounded-full bg-gold-500/15 border border-gold-500/30 px-2.5 py-0.5 text-[11px] font-bold text-gold-300">
+                🎙️ Ηχητικό Τεκμήριο
+              </span>
+            </div>
+
+            <div className="space-y-4">
+              {ORAL_TESTIMONIES.map((item) => (
+                <article
+                  key={item.id}
+                  className="rounded-2xl border border-white/10 bg-obsidian/70 p-4 sm:p-5"
+                >
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-gold-300/90 font-semibold">
+                    <span>Αφήγηση: {item.narrator}</span>
+                    <span className="text-white/30">•</span>
+                    <span>{item.origin}</span>
+                    <span className="text-white/30">•</span>
+                    <span>Διάρκεια {item.duration}</span>
+                  </div>
+
+                  <h3 className="font-heritage text-xl sm:text-2xl font-bold text-white mt-1.5 leading-snug">
+                    {item.title}
+                  </h3>
+
+                  <p className="mt-2 text-sm text-parchment/85 leading-relaxed">
+                    {item.summary}
+                  </p>
+
+                  <div className="mt-4 rounded-xl bg-charcoal/90 border border-white/10 p-3">
+                    <div className="text-[11px] font-semibold text-parchment/70 mb-1.5">
+                      Ακούστε τη μαρτυρία απευθείας εδώ:
+                    </div>
+                    <audio
+                      controls
+                      preload="metadata"
+                      src={item.audioUrl}
+                      className="w-full h-10"
+                    >
+                      Ο browser δεν υποστηρίζει αναπαραγωγή ήχου.
+                    </audio>
+                  </div>
+
+                  <div className="mt-4 flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setActiveVideo({
+                          title: item.title,
+                          youtubeId: item.youtubeId,
+                          url: `https://youtu.be/${item.youtubeId}`,
+                          desc: item.summary,
+                        })
+                      }
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-obsidian font-bold text-xs px-3.5 py-2 transition-colors"
+                    >
+                      <Play className="w-3.5 h-3.5 fill-current" />
+                      <span>Προβολή σε Βίντεο (YouTube)</span>
+                    </button>
+                    <a
+                      href={item.archiveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-semibold text-xs px-3.5 py-2 transition-colors"
+                    >
+                      <FileText className="w-3.5 h-3.5 text-gold-300" />
+                      <span>Απομαγνητοφώνηση ({item.archiveCode})</span>
+                    </a>
+                    <a
+                      href={item.istorimaUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-parchment/85 font-semibold text-xs px-3.5 py-2 transition-colors"
+                    >
+                      <span>Istorima</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  </div>
+
+                  <div className="mt-3 text-[11px] text-parchment/60">
+                    Έρευνα πεδίου: {item.researcher} · Ψηφιακή διάσωση προφορικών ιστοριών Istorima
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
 
           {/* Editorial Chapters */}
           <div className="space-y-5">
