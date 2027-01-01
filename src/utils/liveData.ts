@@ -351,7 +351,8 @@ function extractDriveIds(rawHtml: string): string[] {
 function upgradeBloggerImgUrl(src: string): string {
   return src
     .replace(/^http:\/\//i, 'https://')
-    .replace(/\/(s\d+(-c)?|w\d+-h\d+)\//, '/s1200/');
+    .replace(/\/([sw]\d+(?:-[a-z0-9]+)*)\//i, '/s1200/')
+    .replace(/=([sw]\d+(?:-[a-z0-9]+)*)$/i, '=s1200');
 }
 
 const ALLOWED_TAGS = new Set([
@@ -463,9 +464,10 @@ export function fetchLiveBloggerPosts(): Promise<BlogPost[]> {
           const links = (e.link as Array<{ rel: string; href: string }>) || [];
           const altLink = links.find((l) => l.rel === 'alternate')?.href || BLOG_URL;
           const bodyHtml = ((e.content as { $t?: string })?.$t || (e.summary as { $t?: string })?.$t || '');
-          const thumb = ((e['media$thumbnail'] as { url?: string })?.url || '').replace(/\/s\d+(-c)?\//, '/s1200/');
+          const thumb = (e['media$thumbnail'] as { url?: string })?.url || '';
           const imgMatch = bodyHtml.match(/<img[^>]+src=["']([^"']+)["']/i);
-          const image = thumb ? upgradeBloggerImgUrl(thumb) : imgMatch ? upgradeBloggerImgUrl(imgMatch[1]) : '';
+          const rawImg = imgMatch ? imgMatch[1] : thumb;
+          const image = rawImg ? upgradeBloggerImgUrl(rawImg) : '';
           const summary = stripHtml(bodyHtml);
           const cleanHtml = sanitizeBloggerHtml(bodyHtml);
           const drivePdfIds = extractDriveIds(bodyHtml);
