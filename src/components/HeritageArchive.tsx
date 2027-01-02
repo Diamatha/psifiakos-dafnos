@@ -17,23 +17,20 @@ import {
   VIDEOS,
   VideoItem,
 } from '../data/villageData';
+import { GalleryPhoto } from '../utils/liveData';
 
 interface HeritageArchiveProps {
   lang: 'el' | 'en';
   initialSubTab?: 'history' | 'photos' | 'videos';
   videos?: VideoItem[];
-}
-
-interface GalleryPhoto {
-  url: string;
-  title: string;
-  category: string;
+  photos?: GalleryPhoto[];
 }
 
 export const HeritageArchive: React.FC<HeritageArchiveProps> = ({
   lang,
   initialSubTab = 'history',
   videos,
+  photos,
 }) => {
   const videoList = videos && videos.length ? videos : VIDEOS;
   const [subTab, setSubTab] = useState<'history' | 'photos' | 'videos'>(initialSubTab);
@@ -45,7 +42,7 @@ export const HeritageArchive: React.FC<HeritageArchiveProps> = ({
     setSubTab(initialSubTab);
   }, [initialSubTab]);
 
-  const allPhotos: GalleryPhoto[] = useMemo(() => {
+  const mapPhotos: GalleryPhoto[] = useMemo(() => {
     const items: GalleryPhoto[] = [];
     const seen = new Set<string>();
     MAP_POIS.forEach((poi) => {
@@ -58,6 +55,10 @@ export const HeritageArchive: React.FC<HeritageArchiveProps> = ({
     });
     return items;
   }, []);
+
+  const allPhotos: GalleryPhoto[] = useMemo(() => {
+    return photos && photos.length ? photos : mapPhotos;
+  }, [photos, mapPhotos]);
 
   const photoCategories = useMemo(() => {
     return Array.from(new Set(allPhotos.map((p) => p.category)));
@@ -338,7 +339,7 @@ export const HeritageArchive: React.FC<HeritageArchiveProps> = ({
           </button>
           <div className="max-w-4xl w-full text-center" onClick={(e) => e.stopPropagation()}>
             <img
-              src={visiblePhotos[lightboxIdx].url}
+              src={visiblePhotos[lightboxIdx].largeUrl || visiblePhotos[lightboxIdx].url}
               alt={visiblePhotos[lightboxIdx].title}
               className="max-h-[78vh] mx-auto rounded-2xl object-contain shadow-2xl"
             />

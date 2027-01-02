@@ -62,7 +62,54 @@ async function syncBoardStats() {
   console.log(`Stats synced: dl=${dlSnap.size}, apkDev=${devSnap.size}, push=${pushSnap.size}`);
 }
 
-await syncBoardStats();
+const PHOTO_ARCHIVE_URL =
+  'https://script.google.com/macros/s/AKfycbzXswX6GMlxnhrV0eiFNB_3DMQJhO01qMlfPx4fO-90wnoQ0Kxr4dzAH_Mw-vmOzTMbPw/exec';
+const PUBLIC_PHOTOS_DOC_ID = crypto
+  .createHash('sha256')
+  .update('dafnos-public-photos-v1')
+  .digest('hex');
+
+async function syncPhotoArchiveCache() {
+  try {
+    const res = await fetch(PHOTO_ARCHIVE_URL);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const html = await res.text();
+    const marker = 'var data \\x3d ';
+    const start = html.indexOf(marker);
+    if (start < 0) throw new Error('data marker not found');
+    const bodyStart = start + marker.length;
+    const endIdx = html.indexOf('var channel', bodyStart);
+    const rawSlice = html.slice(bodyStart, endIdx > bodyStart ? endIdx : bodyStart + 250000);
+    const decoded = rawSlice
+      .replace(/\\x([0-9a-fA-F]{2})/g, (_, h) => String.fromCharCode(parseInt(h, 16)))
+      .replace(/\\{1,2}(["'\\/])/g, '$1');
+    const jsonStr = decoded.slice(0, decoded.lastIndexOf('}') + 1);
+    const parsed = JSON.parse(jsonStr);
+    const totalPhotos = Number(parsed?.totalPhotos) || 0;
+    const cats = Array.isArray(parsed?.categories) ? parsed.categories : [];
+    if (!totalPhotos || !cats.length) throw new Error('empty photo payload');
+
+    const compact = cats.map((c) => ({
+      t: String(c.title || 'Φωτογραφίες'),
+      p: (Array.isArray(c.photos) ? c.photos : []).map((p) => ({
+        id: String(p.id || ''),
+        n: String(p.name || ''),
+      })).filter((p) => p.id),
+    })).filter((c) => c.p.length > 0);
+
+    await db.doc(`board_stats/${PUBLIC_PHOTOS_DOC_ID}`).set({
+      totalPhotos,
+      categoriesJson: JSON.stringify(compact),
+      generatedAt: String(parsed?.generatedAt || ''),
+      updatedAt: new Date().toISOString(),
+    });
+    console.log(`Photo archive synced: totalPhotos=${totalPhotos}`);
+  } catch (err) {
+    console.error('Photo archive sync failed:', err?.message || err);
+  }
+}
+
+await Promise.all([syncBoardStats(), syncPhotoArchiveCache()]);
 
 webpush.setVapidDetails('mailto:enosidafnou@gmail.com', VAPID_PUBLIC, process.env.VAPID_PRIVATE_KEY);
 

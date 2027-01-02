@@ -32,7 +32,9 @@ import {
   fetchDafnosWeather,
   fetchLiveBloggerPosts,
   fetchLiveNewspaperIssues,
+  fetchLivePhotoArchive,
   fetchLiveVideos,
+  GalleryPhoto,
   LiveWeather,
   shareContent,
 } from './utils/liveData';
@@ -59,6 +61,8 @@ export default function App() {
   const [posts, setPosts] = useState<BlogPost[]>(FALLBACK_POSTS);
   const [issues, setIssues] = useState<NewspaperIssue[]>(NEWSPAPER_ISSUES);
   const [videos, setVideos] = useState<VideoItem[]>(VIDEOS);
+  const [livePhotos, setLivePhotos] = useState<GalleryPhoto[]>([]);
+  const [livePhotosTotal, setLivePhotosTotal] = useState<number | undefined>(undefined);
   const [isLiveSynced, setIsLiveSynced] = useState(false);
   const [weather, setWeather] = useState<LiveWeather | null>(null);
   const [toast, setToast] = useState<string | null>(null);
@@ -154,6 +158,12 @@ export default function App() {
         fetchLiveVideos().then((liveVideos) => {
           if (liveVideos.length > 0) {
             setVideos(liveVideos);
+          }
+        });
+        fetchLivePhotoArchive().then((archive) => {
+          if (archive && archive.photos.length > 0) {
+            setLivePhotos(archive.photos);
+            setLivePhotosTotal(archive.total);
           }
         });
       }
@@ -477,12 +487,20 @@ export default function App() {
             onOpenQrModal={() => setShowQrModal(true)}
             issuesCount={issues.length}
             videosCount={videos.length}
+            photosCount={livePhotosTotal}
             openLatestSignal={openLatestSignal}
           />
         )}
         {tab === 'map' && <MapExplore lang="el" onToast={showToast} />}
         {tab === 'newspaper' && <NewspaperArchive lang="el" issues={issues} />}
-        {tab === 'archive' && <HeritageArchive lang="el" initialSubTab={archiveSubTab} videos={videos} />}
+        {tab === 'archive' && (
+          <HeritageArchive
+            lang="el"
+            initialSubTab={archiveSubTab}
+            videos={videos}
+            photos={livePhotos}
+          />
+        )}
         {tab === 'association' && (
           <AssociationHub
             lang="el"

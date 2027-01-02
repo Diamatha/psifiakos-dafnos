@@ -49,6 +49,7 @@ interface HomeViewProps {
   onOpenQrModal: () => void;
   issuesCount?: number;
   videosCount?: number;
+  photosCount?: number;
   openLatestSignal?: number;
 }
 
@@ -69,6 +70,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
   onOpenQrModal,
   issuesCount,
   videosCount,
+  photosCount,
   openLatestSignal = 0,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
@@ -321,7 +323,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 <Images className="w-5 h-5" />
               </div>
               <div className="font-bold text-sm text-white">Φωτοθήκη</div>
-              <div className="text-xs text-parchment/65 mt-0.5">74 φωτογραφίες</div>
+              <div className="text-xs text-parchment/65 mt-0.5">{photosCount ?? 74} φωτογραφίες</div>
             </button>
 
             <button

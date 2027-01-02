@@ -610,6 +610,59 @@ export function fetchLiveVideos(): Promise<VideoItem[]> {
   });
 }
 
+export interface GalleryPhoto {
+  url: string;
+  largeUrl?: string;
+  title: string;
+  category: string;
+}
+
+export interface LivePhotoArchive {
+  total: number;
+  photos: GalleryPhoto[];
+}
+
+const PHOTOS_CACHE_DOC_URL =
+  'https://firestore.googleapis.com/v1/projects/dafnos-push-1935/databases/(default)/documents/board_stats/' +
+  '254da4727f37b28e1162bdbf31f70f0964131b82dfb4078caf4fd78da61e83bf?key=AIzaSyCWJSKlCaZIVSqm1cmVKNFXMw1unc3nHYc';
+
+export async function fetchLivePhotoArchive(): Promise<LivePhotoArchive | null> {
+  try {
+    const res = await fetch(PHOTOS_CACHE_DOC_URL, { cache: 'no-store' });
+    if (!res.ok) return null;
+    const doc = (await res.json()) as {
+      fields?: {
+        totalPhotos?: { integerValue?: string; doubleValue?: number };
+        categoriesJson?: { stringValue?: string };
+      };
+    };
+    const rawCats = doc?.fields?.categoriesJson?.stringValue;
+    if (!rawCats) return null;
+    const parsedCats = JSON.parse(rawCats) as Array<{
+      t?: string;
+      p?: Array<{ id?: string; n?: string }>;
+    }>;
+    const photos: GalleryPhoto[] = [];
+    for (const cat of parsedCats) {
+      const catTitle = String(cat?.t || 'Φωτογραφίες');
+      for (const item of cat?.p || []) {
+        const id = String(item?.id || '').trim();
+        if (!id) continue;
+        photos.push({
+          url: `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w900`,
+          largeUrl: `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w2400`,
+          title: String(item?.n || catTitle),
+          category: catTitle,
+        });
+      }
+    }
+    const total = Number(doc?.fields?.totalPhotos?.integerValue ?? doc?.fields?.totalPhotos?.doubleValue) || photos.length;
+    return photos.length ? { total, photos } : null;
+  } catch {
+    return null;
+  }
+}
+
 export function distanceKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
   const R = 6371;
   const dLat = ((lat2 - lat1) * Math.PI) / 180;
