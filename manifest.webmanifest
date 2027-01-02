@@ -1,0 +1,26 @@
+{
+  "name": "Ψηφιακός Δάφνος — Ένωση Δαφναίων Δωρίδας 1935",
+  "short_name": "Δάφνος 1935",
+  "description": "Η επίσημη ψηφιακή εφαρμογή της Ένωσης Δαφναίων Δωρίδας 1935. Νέα, διαδραστικός χάρτης 29 σημείων, αρχείο 56 τευχών της εφημερίδας Ο Δάφνος, ιστορία, φωτογραφίες και βίντεο.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#121210",
+  "theme_color": "#121210",
+  "lang": "el",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
